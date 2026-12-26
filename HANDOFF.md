@@ -78,3 +78,24 @@ Chrome 桌面和触摸模拟通过，未进行实体手机验证。原版问题�
 
 ### 5. 关键约束与已排雷结论
 工作区无 Git 仓库，按文件副本核对。保留原件和旧版，继续使用原输出路径以便沿用本地记录。测试使用 Chrome 桌面及移动触摸模拟，未实测真机或其他浏览器。预览为固定样例，正式游戏保持 2% 最高奖概率。录制进程退出迟滞未查明，不影响已验证的两段成片。
+
+# Tab 单抽与本地 Git 自动提交
+更新时间 2026-12-26 08:25 UTC　状态「已完成」
+
+### 1. 当前总目标与验收标准
+按 Tab 开单张奖券，保留原有刮奖流程。每次完成修改并通过验证后自动提交到本地 Git，不推送远端，失败和无变化不提交。
+
+### 2. 已完成改动清单
+项目根目录已初始化 main 分支和 .gitignore，基线 a35bdfd。work/controller.js 接入按键和既有按钮点击事件，work/build.py、work/motion.css 增加按键提示和玩法说明，更新 outputs/星愿刮刮乐-动效优化版.html。新增 work/tab-test.cjs。
+新增 AGENTS.md、work/finish.py 和 work/finish_test.py，配置项目修改后自动验证并在本地提交指定文件。
+
+### 3. 已运行验证与真实结果
+在 work/ 运行 python3 build.py、node --check app-check.js 和 node tab-test.cjs 均通过。初始版本重建哈希与原输出一致，根目录 git diff --check 通过。
+在 work/ 执行 python3 finish_test.py 通过。一次性仓库验证新增、修改、删除、无改动、失败、中途更改文件及其他暂存区变更隔离。连续两轮 Tab 和 Enter 实测通过。
+项目根目录运行 python3 work/finish.py -m "增加 Tab 单抽快捷键和验证通过后的本地自动提交" AGENTS.md work/finish.py work/finish_test.py work/tab-test.cjs work/controller.js work/build.py work/motion.css outputs/星愿刮刮乐-动效优化版.html，自动创建本地提交 7be3541。构建一致性、语法检查、Git 隔离测试、键盘、十连、大奖、停顿、音乐、15 种宽度和手机触摸模拟回归通过。无脚本错误及外部请求，见 work/tab-finish.log。未验证手机真机或其他浏览器引擎。
+
+### 4. 未完成事项与下一步第一条指令
+无。可在 work/ 运行 node tab-test.cjs 和 python3 finish_test.py 复核。
+
+### 5. 关键约束与已排雷结论
+默认在页面无控件焦点时启用 Tab，保留键盘导航。只提交本次相关文件，不推送，不改全局 Git 配置。供应商用量读数未知，无告警。
