@@ -46,6 +46,10 @@ body.instant #coat{transition:none}
 .stage{align-self:flex-start}
 @media(min-width:831px) and (max-width:930px){.stage{padding-top:clamp(27px,calc(250px - 24vw),49px)}}
 .btns{min-height:62px}
+#single kbd{display:none}
+@media(hover:hover) and (pointer:fine) and (min-width:541px){
+ #single kbd{display:inline-block;margin-left:6px;padding:0 4px;border:1px solid #8f501ba8;border-radius:4px;background:#fff6c780;font:700 10px/1.2 system-ui,sans-serif;vertical-align:1px}
+}
 .btns .skip{display:flex;align-items:center;gap:6px;margin:0;font-size:14px;min-height:45px;padding:0 23px;color:#482284;border:1px solid #fff;background:linear-gradient(#fff,#e9e0ff);box-shadow:0 3px #977bda,0 6px 13px #160c3436;transition:transform .16s,background .16s}
 .btns .skip:enabled:hover{background:#fff;transform:translateY(-1px)}
 .btns .skip:focus-visible{outline-color:#fff}

@@ -72,6 +72,14 @@ function init(){
  coat(!!state.pending);controls();renderHistory();
  if(state.pending&&state.pending.values.length===10)startSequence();
 }
+// 页面空白处按 Tab 单抽。控件已有焦点时，保留浏览器的键盘导航。
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Tab'||e.repeat||e.isComposing||e.defaultPrevented||e.shiftKey||e.ctrlKey||e.altKey||e.metaKey)return;
+ const single=$('single');
+ if(modal.open||document.activeElement!==document.body||single.hidden||single.disabled)return;
+ e.preventDefault();
+ single.click();
+});
 function draw(count){
  if(locked||state.pending||![1,10].includes(count))return;
  rollDay();if(state.used+count>LIMIT||state.balance<COST*count){controls();return;}

@@ -101,6 +101,10 @@ body.instant #coat{transition:none}
 .stage{align-self:flex-start}
 @media(min-width:831px) and (max-width:930px){.stage{padding-top:clamp(27px,calc(250px - 24vw),49px)}}
 .btns{min-height:62px}
+#single kbd{display:none}
+@media(hover:hover) and (pointer:fine) and (min-width:541px){
+ #single kbd{display:inline-block;margin-left:6px;padding:0 4px;border:1px solid #8f501ba8;border-radius:4px;background:#fff6c780;font:700 10px/1.2 system-ui,sans-serif;vertical-align:1px}
+}
 .btns .skip{display:flex;align-items:center;gap:6px;margin:0;font-size:14px;min-height:45px;padding:0 23px;color:#482284;border:1px solid #fff;background:linear-gradient(#fff,#e9e0ff);box-shadow:0 3px #977bda,0 6px 13px #160c3436;transition:transform .16s,background .16s}
 .btns .skip:enabled:hover{background:#fff;transform:translateY(-1px)}
 .btns .skip:focus-visible{outline-color:#fff}
@@ -309,7 +313,7 @@ body.in-series:not(.instant):is([data-phase=result],[data-phase=jackpot]) .medal
    <div id="meter" hidden><div id="fill"></div></div>
   </div>
   <div class="btns">
-   <button class="action" id="single"><svg class="icon"><use href="#one"/></svg><span><span id="singleText">单抽开卡</span><small>10 积分</small></span></button>
+   <button class="action" id="single" aria-keyshortcuts="Tab"><svg class="icon"><use href="#one"/></svg><span><span id="singleText">单抽开卡</span><small>10 积分<kbd aria-hidden="true">Tab</kbd></small></span></button>
    <button class="action secondary" id="multi"><svg class="icon"><use href="#ten"/></svg><span>十连抽<small>100 积分</small></span></button>
    <button class="action" id="auto" hidden><svg class="icon"><use href="#wand"/></svg><span id="autoText">一键刮开</span></button>
    <button class="skip" id="skip" hidden>跳过动画<svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><path d="M4 4l8 6-8 6ZM16 4v12"/></svg></button>
@@ -345,7 +349,7 @@ body.in-series:not(.instant):is([data-phase=result],[data-phase=jackpot]) .medal
  <ol id="instructions">
   <li>初始有 2,000 模拟积分。单抽消耗 10 积分，十连抽一次消耗 100 积分，分别占用 1 次和 10 次机会。</li>
   <li>每天可抽 100 次，北京时间零点恢复次数，余额保留。每次按奖池概率独立抽取，没有保底。</li>
-  <li>单抽可手动刮开或一键刮开。手动刮开一点后，停顿 1 秒即揭晓，继续刮动会重新计时。刮开约一半可立即揭晓。十连会自动依次刮开十张奖券，中途可跳过动画。十张结果汇总成一条记录。单张刮出 50 积分即可获得星愿大奖。跳过动画或开启减少动态效果时，仍会显示大奖皇冠。</li>
+  <li>单抽可手动刮开或一键刮开。未选中按钮时，按 Tab 单抽，再按 Enter 一键刮开。手动刮开一点后，停顿 1 秒即揭晓，继续刮动会重新计时。刮开约一半可立即揭晓。十连会自动依次刮开十张奖券，中途可跳过动画。十张结果汇总成一条记录。单张刮出 50 积分即可获得星愿大奖。跳过动画或开启减少动态效果时，仍会显示大奖皇冠。</li>
   <li>净变化等于总奖励减去消耗。十连抽可点记录里的「十连」查看每次奖励。</li>
   <li>数据只保存在当前浏览器中，最多保留最近 100 条已揭晓记录。刷新后余额、记录和未刮开的奖券会保留，刮痕会重新开始。重置体验会清空模拟记录，并恢复初始积分和次数。</li>
  </ol>
@@ -855,6 +859,14 @@ function init(){
  coat(!!state.pending);controls();renderHistory();
  if(state.pending&&state.pending.values.length===10)startSequence();
 }
+// 页面空白处按 Tab 单抽。控件已有焦点时，保留浏览器的键盘导航。
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Tab'||e.repeat||e.isComposing||e.defaultPrevented||e.shiftKey||e.ctrlKey||e.altKey||e.metaKey)return;
+ const single=$('single');
+ if(modal.open||document.activeElement!==document.body||single.hidden||single.disabled)return;
+ e.preventDefault();
+ single.click();
+});
 function draw(count){
  if(locked||state.pending||![1,10].includes(count))return;
  rollDay();if(state.used+count>LIMIT||state.balance<COST*count){controls();return;}
