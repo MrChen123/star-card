@@ -27,8 +27,8 @@ replace('一键刮开按钮"></canvas>', '''一键刮开按钮"></canvas>
      <div id="friends" aria-hidden="true"></div>
      <canvas id="brush" width="840" height="352" aria-hidden="true"></canvas>''')
 replace('<button class="skip" id="skip" hidden>跳过动画</button>','')
-replace('id="single">','id="single" aria-keyshortcuts="Tab">')
-replace('<small>10 积分</small>', '<small>10 积分<kbd aria-hidden="true">Tab</kbd></small>')
+replace('id="single">','id="single" aria-keyshortcuts="Space">')
+replace('<small>10 积分</small>', '<small>10 积分<kbd aria-hidden="true">空格</kbd></small>')
 replace('id="autoText">一键刮开</span></button>', '''id="autoText">一键刮开</span></button>
    <button class="skip" id="skip" hidden>跳过动画<svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><path d="M4 4l8 6-8 6ZM16 4v12"/></svg></button>''')
 for pos,cl in [('145 69) rotate(149)','comet'),('735 406) rotate(147)','comet late')]:
@@ -56,7 +56,7 @@ section('function erase(', "$('single').onclick=",read('scratch.js'))
 replace("save();$('bits').replaceChildren();init();","save();init();")
 replace('单抽奖券　·　刮开约一半即可揭晓', "刮开一部分，停顿 1 秒自动揭晓")
 replace("if(runningBatch&&(phase==='jackpot'", "if(pending&&!runningBatch&&phase==='auto')msg='正在自动刮开，请稍候…';\n if(runningBatch&&(phase==='jackpot'")
-replace('单抽可手动刮开或一键刮开。', '单抽可手动刮开或一键刮开。未选中按钮时，按 Tab 单抽，再按 Enter 一键刮开。手动刮开一点后，停顿 1 秒即揭晓，继续刮动会重新计时。刮开约一半可立即揭晓。')
+replace('单抽可手动刮开或一键刮开。', '单抽可手动刮开或一键刮开。未选中按钮时，按空格键单抽，再按 Enter 一键刮开。手动刮开一点后，停顿 1 秒即揭晓，继续刮动会重新计时。刮开约一半可立即揭晓。')
 replace('开卡后在这里按住拖动刮开，也可使用一键刮开按钮','按住拖动刮开，停顿 1 秒自动揭晓，也可使用一键刮开按钮')
 replace('<div class="tools"><button id="rules">','''<div class="tools">
   <button id="music" type="button" aria-label="播放背景音乐" aria-pressed="false">

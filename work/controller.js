@@ -72,11 +72,12 @@ function init(){
  coat(!!state.pending);controls();renderHistory();
  if(state.pending&&state.pending.values.length===10)startSequence();
 }
-// 页面空白处按 Tab 单抽。控件已有焦点时，保留浏览器的键盘导航。
+// 空格单抽后焦点会移到“一键刮开”，按住同一次空格不能顺带激活它。
 document.addEventListener('keydown',e=>{
- if(e.key!=='Tab'||e.repeat||e.isComposing||e.defaultPrevented||e.shiftKey||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.key!==' '||e.isComposing||e.defaultPrevented||e.shiftKey||e.ctrlKey||e.altKey||e.metaKey||modal.open)return;
+ if(e.repeat&&document.activeElement===$('auto')){e.preventDefault();return;}
  const single=$('single');
- if(modal.open||document.activeElement!==document.body||single.hidden||single.disabled)return;
+ if(e.repeat||document.activeElement!==document.body||single.hidden||single.disabled)return;
  e.preventDefault();
  single.click();
 });
