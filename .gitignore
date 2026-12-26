@@ -1,0 +1,24 @@
+.DS_Store
+node_modules/
+__pycache__/
+*.log
+.env
+.env.*
+
+# 本地录屏、截图和构建检查的中间文件
+/work/frames/
+/work/batch-frames/
+/work/*.png
+/work/*.mp4
+/work/*.wav
+/work/app-check.js
+
+# 早期迭代的副本和一次性迁移脚本，原文件保留在本机
+/work/before-*
+/work/jackpot-draft/
+/work/星愿刮刮乐-动效优化版.html
+/work/add-*.py
+/work/refine.py
+/work/progress.py
+/work/series-update.py
+/work/jackpot-build.py

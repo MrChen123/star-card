@@ -1,0 +1,45 @@
+    <svg id="grandBanner" viewBox="0 0 400 128" aria-hidden="true">
+     <defs>
+      <linearGradient id="prizeSilk" x1="0" y1="0" x2="0" y2="1">
+       <stop stop-color="#fff6ad"/><stop offset=".23" stop-color="#ffe077"/><stop offset=".64" stop-color="#ffb935"/><stop offset=".89" stop-color="#ffda68"/><stop offset="1" stop-color="#ffac2d"/>
+      </linearGradient>
+      <linearGradient id="prizeFold" x1="0" y1=".3" x2="1" y2=".5">
+       <stop stop-color="#fff2a2"/><stop offset=".46" stop-color="#ffb625"/><stop offset="1" stop-color="#ce5315"/>
+      </linearGradient>
+      <linearGradient id="gem" x1=".2" y1="0" x2=".5" y2="1">
+       <stop stop-color="#ffbeea"/><stop offset=".35" stop-color="#f55396"/><stop offset="1" stop-color="#982487"/>
+      </linearGradient>
+      <g id="prizeTail" stroke-linejoin="round">
+       <path d="M93 62Q56 82 9 67L35 96 12 121Q54 126 99 104Z" fill="url(#prizeFold)" stroke="#ffec98" stroke-width="2.6"/>
+       <path d="M24 78Q50 86 83 74M25 116Q53 118 77 107" fill="none" stroke="#ffe985" stroke-width="2"/>
+       <path d="M73 112L98 103 92 70 69 85Z" fill="#bc4e1b"/>
+      </g>
+     </defs>
+     <g class="crown" stroke-linejoin="round">
+      <path d="M147 21 177 35 200 8 223 35 253 21 239 60H161Z" fill="url(#prizeSilk)" stroke="#b45219" stroke-width="6"/>
+      <path d="M147 21 177 35 200 8 223 35 253 21 239 60H161Z" fill="url(#prizeSilk)" stroke="#fff7ba" stroke-width="2.7"/>
+      <path d="M154 28 179 39 170 54 162 52ZM246 28 221 39 230 54 238 52Z" fill="#ef871b"/>
+      <path d="M176 39 200 12 224 39 216 50H184Z" fill="#ffec88"/>
+      <path d="M200 18 214 35 200 51 186 35Z" fill="url(#gem)" stroke="#d77823" stroke-width="2.4"/>
+      <path d="M200 20 202 35H189Z" fill="#ffbdde"/><path d="M202 35 200 49 189 35Z" fill="#ed3768"/>
+      <g fill="url(#prizeSilk)" stroke="#fff6be" stroke-width="2">
+       <circle cx="147" cy="21" r="5"/><circle cx="253" cy="21" r="5"/><circle cx="200" cy="8" r="6"/>
+      </g>
+     </g>
+     <g class="silk">
+      <use href="#prizeTail"/><use href="#prizeTail" transform="translate(400 0) scale(-1 1)"/>
+      <path d="M62 58Q200 33 338 58L328 111Q200 94 72 111Z" fill="#a13f1d" stroke="#a13f1d" stroke-width="9" stroke-linejoin="round" transform="translate(0 3)"/>
+      <path d="M62 58Q200 33 338 58L328 111Q200 94 72 111Z" fill="url(#prizeSilk)" stroke="#fff8be" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M69 63Q200 40 331 63M78 105Q200 89 322 105" stroke="#d67e25" stroke-width="1.6" fill="none"/>
+      <g fill="#9e4120">
+       <use href="#star" x="80" y="70" width="20" height="20" transform="rotate(-14 90 80)"/>
+       <use href="#star" x="300" y="70" width="20" height="20" transform="rotate(14 310 80)"/>
+      </g>
+      <text x="202" y="91" text-anchor="middle" font-size="40" font-weight="900" letter-spacing="4" fill="#5f2052" paint-order="stroke" stroke="#fff2a7" stroke-width="2.4">星愿大奖</text>
+     </g>
+     <g fill="#fff7bc" class="crownStars">
+      <use href="#spark" width="23" height="23" x="103" y="19"/><use href="#spark" width="23" height="23" x="274" y="19"/>
+      <use href="#spark" width="14" height="14" x="52" y="35"/><use href="#spark" width="14" height="14" x="334" y="35"/>
+      <use href="#spark" width="12" height="12" x="185" y="22" fill="white"/>
+     </g>
+    </svg>

@@ -1,0 +1,45 @@
+/* 大奖沿用标题区的高度，跳过或减弱动态时仍有皇冠和金色绶带。 */
+.headline{width:100%;position:relative;display:flex;flex-direction:column;align-items:center}
+#grandBanner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(74%,392px);max-height:calc(100% + 44px);height:auto;display:none;pointer-events:none;overflow:visible;filter:drop-shadow(0 4px 0 #592060) drop-shadow(0 6px 8px #29134a66)}
+#grandBanner g{transform-box:fill-box;transform-origin:center}
+body[data-phase=jackpot] #grandBanner{display:block}
+body[data-phase=jackpot] .headline :is(.title,.kicker){opacity:0}
+body[data-phase=jackpot] .sky{background:radial-gradient(ellipse at 50% 49%,#ffce76 0,#ea7760 25%,#9e397f 48%,#4d236f 69%,transparent 88%),linear-gradient(145deg,#241143,#441862 52%,#23144e)}
+body[data-phase=jackpot] .board{filter:drop-shadow(0 5px 0 #b95122) drop-shadow(0 0 12px #ffd86c99) drop-shadow(0 11px 10px #5b143b88)}
+body[data-phase=jackpot] .ticket{background:linear-gradient(123deg,#ffc645,#fff3af 22%,#ffcf58 47%,#fff3b0 68%,#ffad29)}
+body[data-phase=jackpot] .prize{background:radial-gradient(ellipse at center,#a93a5f 0,#7a215a 54%,#490d54 100%);box-shadow:inset 0 0 0 .55cqi #fff19a,inset 0 0 5cqi #440b45}
+body[data-phase=jackpot] .prize:before{background:repeating-conic-gradient(#ffcd7138 0deg 8deg,transparent 9deg 18deg)}
+body[data-phase=jackpot] #total{font-size:9.2cqi;color:#fff5a5;text-shadow:0 .36cqi #f4a332,0 .76cqi #772349,0 0 3cqi #ffbd5288}
+body[data-phase=jackpot] #what{color:#fff6d3}
+.lucky-star{position:absolute;display:none;width:16%;pointer-events:none;top:50%;translate:0 -50%}
+.lucky-star.left{left:5%;--from:-35%}
+.lucky-star.right{right:5%;--from:35%}
+body[data-phase=jackpot] .medal{display:none}
+body[data-phase=jackpot] .lucky-star{display:block}
+body[data-phase=jackpot]:not(.instant) .lucky-star{animation:lucky-hop .69s .04s cubic-bezier(.22,.65,.31,1) both}
+body[data-phase=jackpot]:not(.instant) .lucky-star.right{animation-delay:.12s}
+@keyframes lucky-hop{
+ 0%{transform:translate(var(--from),48%) scale(.4);opacity:0}
+ 40%{transform:translateY(-17%) scale(1.11);opacity:1}
+ 66%{transform:translateY(4%) scale(1.04,.94)}
+ 84%{transform:translateY(-4%) scale(.98,1.03)}
+ 100%{transform:none;opacity:1}
+}
+body[data-phase=jackpot] .hint{color:#fff3d1}
+body[data-phase=jackpot] .tier:first-child{color:#9c5511}
+body[data-phase=jackpot] .tier:first-child .bar{background:#ffedc3}
+body[data-phase=jackpot]:not(.instant) .silk{animation:silk-open .42s cubic-bezier(.23,.77,.27,1.18) both}
+body[data-phase=jackpot]:not(.instant) .crown{animation:crown-drop .52s .08s cubic-bezier(.14,.8,.27,1) both}
+body[data-phase=jackpot]:not(.instant) .crownStars{animation:crown-light .55s .17s ease-out both}
+body[data-phase=jackpot]:not(.instant) .panel:after{animation:gold-sweep .73s .15s ease-in-out both;background:linear-gradient(90deg,transparent,#fffac224 48%,#fffad057 54%,transparent 73%)}
+@keyframes silk-open{0%{opacity:0;transform:scale(.38,.76)}60%{opacity:1;transform:scale(1.035,1.02)}100%{transform:scale(1)}}
+@keyframes crown-drop{0%{opacity:0;transform:translateY(-26%) scale(.64) rotate(-11deg)}55%{opacity:1;transform:translateY(4%) scale(1.08) rotate(3deg)}82%{transform:translateY(-3%) rotate(-2deg)}100%{transform:none}}
+@keyframes crown-light{0%{opacity:0;transform:scale(.65)}58%{opacity:1;transform:scale(1.08)}100%{transform:none}}
+@keyframes gold-sweep{from{transform:translateX(-160%) skew(-21deg)}to{transform:translateX(365%) skew(-21deg)}}
+@media(max-width:540px){#grandBanner{width:min(85%,319px);max-height:calc(100% + 32px)}}
+body[data-phase=jackpot] #bits{z-index:-1}
+#prizeTrack{display:none;pointer-events:none;position:absolute;inset:0;width:100%;height:100%}
+body[data-phase=jackpot] #prizeTrack{display:block}
+body[data-phase=jackpot]:not(.instant) .light-run{animation:round-ticket 1.4s cubic-bezier(.18,.64,.28,1) both}
+body[data-phase=jackpot].in-series:not(.instant) .light-run{animation-duration:.85s}
+@keyframes round-ticket{0%{stroke-dashoffset:0;opacity:0}12%,78%{opacity:1}100%{stroke-dashoffset:-550;opacity:0}}
