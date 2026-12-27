@@ -349,7 +349,7 @@ body.in-series:not(.instant):is([data-phase=result],[data-phase=jackpot]) .medal
  <ol id="instructions">
   <li>初始有 2,000 模拟积分。单抽消耗 10 积分，十连抽一次消耗 100 积分，分别占用 1 次和 10 次机会。</li>
   <li>每天可抽 100 次，北京时间零点恢复次数，余额保留。每次按奖池概率独立抽取，没有保底。</li>
-  <li>单抽可手动刮开或一键刮开。未选中按钮时，按空格键单抽，再按 Enter 一键刮开。手动刮开一点后，停顿 1 秒即揭晓，继续刮动会重新计时。刮开约一半可立即揭晓。十连会自动依次刮开十张奖券，中途可跳过动画。十张结果汇总成一条记录。单张刮出 50 积分即可获得星愿大奖。跳过动画或开启减少动态效果时，仍会显示大奖皇冠。</li>
+  <li>单抽可手动刮开或一键刮开。未选中按钮时，按空格键单抽，再按 Enter 一键刮开。手动刮开一点后，停顿 1 秒即揭晓，继续刮动会重新计时。刮开约一半可立即揭晓。十连会自动依次刮开十张奖券，中途可跳过动画。正积分奖励会播放庆祝特效和提示音，50 积分会升级为星愿大奖烟花。十张结果汇总成一条记录。跳过动画或开启减少动态效果时，仍会显示大奖皇冠。</li>
   <li>净变化等于总奖励减去消耗。十连抽可点记录里的「十连」查看每次奖励。</li>
   <li>数据只保存在当前浏览器中，最多保留最近 100 条已揭晓记录。刷新后余额、记录和未刮开的奖券会保留，刮痕会重新开始。重置体验会清空模拟记录，并恢复初始积分和次数。</li>
  </ol>
@@ -809,7 +809,8 @@ function deal(quick){
   {transform:'none'}
  ],quick?210:365);
 }
-function prizeMotion(jackpot,inSeries){
+function prizeMotion(jackpot,inSeries,amount=0,playSound=true){
+ if(amount>0&&playSound)playRewardSound(amount,jackpot);
  if(reduced())return;
  const short=inSeries&&!jackpot;
  const duration=short?235:jackpot?580:420;
@@ -821,8 +822,8 @@ function prizeMotion(jackpot,inSeries){
  motion($('delta'),[{transform:'translateY(5px)',opacity:.36},{transform:'none',opacity:1}],duration*.58,duration*.18);
  if(jackpot||!inSeries){
   motion(ticket,[{transform:'scale(.99)'},{transform:'scale('+(jackpot?1.035:1.014)+')',offset:.45},{transform:'none'}],duration);
-  celebrate(jackpot);
  }
+ if(amount>0)celebrate(jackpot);
 }
 function paintBatch(series,known,active){
  const grid=$('batch');
@@ -881,9 +882,12 @@ function draw(count){
 }
 function reveal(skip=false){
  if(!state.pending)return;
+ const values=state.pending.values.slice();
+ const revealed=state.pending.revealed||0;
+ const single=values.length===1;
  const jackpot=state.pending.values.includes(50);
  // 逐张揭晓时已为每张大奖放过烟花。十连汇总只保留静态奖章，避免重复庆祝。
- const quiet=skip||reduced()||(jackpot&&state.pending.values.length===10);
+ const quiet=skip||reduced()||state.pending.values.length===10;
  stopSequence();releaseBrush();
  if(quiet){stopMotion();document.body.classList.add('instant');}
  state.pending.revealed=state.pending.values.length;
@@ -892,7 +896,11 @@ function reveal(skip=false){
  setPhase(jackpot?'jackpot':'result');showPrize(last,true);
  if(quiet)ctx.clearRect(0,0,420,176);
  controls(!quiet);renderHistory();
- if(!quiet)prizeMotion(jackpot,false);
+ if(single)prizeMotion(jackpot,false,totalOf(last));
+ else if(skip){
+  const remaining=values.slice(revealed),amount=remaining.reduce((sum,value)=>sum+value,0);
+  if(amount>0)playRewardSound(amount,remaining.includes(50));
+ }
  if(locked)unlockTimer=setTimeout(()=>{locked=false;controls();},quiet?250:jackpot?580:420);
 }
 function startSequence(focusSkip=false){
@@ -917,7 +925,7 @@ function startSequence(focusSkip=false){
     batch.revealed=index+1;save();
     const jackpot=segment.values[0]===50;
     setPhase(jackpot?'jackpot':'result');showPrize(segment,true);$('what').textContent=label;
-    controls(true);prizeMotion(jackpot,true);
+    controls(true);prizeMotion(jackpot,true,segment.values[0]);
     autoTimer=setTimeout(next,jackpot?960:index===9?720:480);
    });
   },180);
@@ -1082,7 +1090,7 @@ artwork();init();
 // 本地原创 16 小节循环。第一次游戏操作才解码一次，切换静音或前后台复用同一个音源。
 function setupMusic(){
  const button=$('music'),pref=KEY+'.music',AudioEngine=window.AudioContext||window.webkitAudioContext;
- let context,volume,source,bufferTask,sleepTimer,active=false,muted=false,revision=0;
+ let context,volume,effects,source,bufferTask,sleepTimer,active=false,muted=false,revision=0;
  try{muted=localStorage.getItem(pref)==='off';}catch{}
  function label(state){
   const playing=state==='playing',blocked=state==='blocked';
@@ -1107,16 +1115,36 @@ function setupMusic(){
   fade(0,immediate?0:.1);
   if(immediate)sleep();else sleepTimer=setTimeout(sleep,125);
  }
+ function ensureContext(){
+  if(context)return;
+  context=new AudioEngine();
+  volume=context.createGain();volume.gain.value=0;volume.connect(context.destination);
+  effects=context.createGain();effects.gain.value=.23;effects.connect(context.destination);
+ }
+ function playRewardSound(amount=0,jackpot=false){
+  if(!(amount>0)||muted||document.hidden||!AudioEngine)return;
+  try{
+   ensureContext();
+   context.resume().catch(()=>{});
+   const now=context.currentTime,base=jackpot?740:amount>=20?620:amount>=12?540:430;
+   const notes=jackpot?[base,base*1.26,base*1.5]:[base,base*1.19];
+   notes.forEach((frequency,index)=>{
+    const start=now+index*.045,osc=context.createOscillator(),gain=context.createGain();
+    osc.type=jackpot?'triangle':'sine';osc.frequency.setValueAtTime(frequency,start);
+    gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(jackpot?.22:.14,start+.012);
+    gain.gain.exponentialRampToValueAtTime(.0001,start+(jackpot?.34:.25));
+    osc.connect(gain);gain.connect(effects);osc.start(start);osc.stop(start+(jackpot?.38:.29));
+   });
+  }catch{}
+ }
+ window.playRewardSound=playRewardSound;
  async function play(){
   if(muted||document.hidden||!AudioEngine)return;
   active=true;clearTimeout(sleepTimer);
   const turn=++revision;
   label('playing');
   try{
-   if(!context){
-    context=new AudioEngine();
-    volume=context.createGain();volume.gain.value=0;volume.connect(context.destination);
-   }
+   ensureContext();
    // 在点击回调中直接唤醒音频，避免移动浏览器阻止播放。
    const resumed=context.resume();
    if(!bufferTask){

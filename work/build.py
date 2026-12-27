@@ -73,7 +73,7 @@ replace('    <div class="legend">','''    <svg id="prizeTrack" viewBox="0 0 474 
     </svg>
     <div class="legend">''')
 replace('@media(prefers-reduced-motion:reduce){',read('jackpot.css')+'@media(prefers-reduced-motion:reduce){')
-replace('最高档 50 积分会播放额外庆祝特效，十张结果汇总成一条记录。','十张结果汇总成一条记录。单张刮出 50 积分即可获得星愿大奖。跳过动画或开启减少动态效果时，仍会显示大奖皇冠。')
+replace('最高档 50 积分会播放额外庆祝特效，十张结果汇总成一条记录。','正积分奖励会播放庆祝特效和提示音，50 积分会升级为星愿大奖烟花。十张结果汇总成一条记录。跳过动画或开启减少动态效果时，仍会显示大奖皇冠。')
 replace(" if($('hint').textContent!==msg)",''' if(phase==='jackpot'){
   if(runningBatch)msg='第 '+step+' / 10 张　·　星愿大奖 50 积分';
   else if(last){

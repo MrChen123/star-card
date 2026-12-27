@@ -15,8 +15,9 @@ const file=pathToFileURL(process.cwd()+'/../outputs/星愿刮刮乐-动效优化
    window.AudioContext=class MusicProbe extends Native{
     constructor(...args){super(...args);players.push(this)}
     createGain(){
-     const node=super.createGain();window.fader=node;
-     window.scope=this.createAnalyser();scope.fftSize=4096;node.connect(scope);return node;
+     const node=super.createGain();
+     if(!window.fader){window.fader=node;window.scope=this.createAnalyser();scope.fftSize=4096;node.connect(scope)}
+     return node;
     }
     createBufferSource(){const src=super.createBufferSource();tracks.push(src);return src;}
    }

@@ -22,7 +22,8 @@ function deal(quick){
   {transform:'none'}
  ],quick?210:365);
 }
-function prizeMotion(jackpot,inSeries){
+function prizeMotion(jackpot,inSeries,amount=0,playSound=true){
+ if(amount>0&&playSound)playRewardSound(amount,jackpot);
  if(reduced())return;
  const short=inSeries&&!jackpot;
  const duration=short?235:jackpot?580:420;
@@ -34,8 +35,8 @@ function prizeMotion(jackpot,inSeries){
  motion($('delta'),[{transform:'translateY(5px)',opacity:.36},{transform:'none',opacity:1}],duration*.58,duration*.18);
  if(jackpot||!inSeries){
   motion(ticket,[{transform:'scale(.99)'},{transform:'scale('+(jackpot?1.035:1.014)+')',offset:.45},{transform:'none'}],duration);
-  celebrate(jackpot);
  }
+ if(amount>0)celebrate(jackpot);
 }
 function paintBatch(series,known,active){
  const grid=$('batch');
@@ -94,9 +95,12 @@ function draw(count){
 }
 function reveal(skip=false){
  if(!state.pending)return;
+ const values=state.pending.values.slice();
+ const revealed=state.pending.revealed||0;
+ const single=values.length===1;
  const jackpot=state.pending.values.includes(50);
  // 逐张揭晓时已为每张大奖放过烟花。十连汇总只保留静态奖章，避免重复庆祝。
- const quiet=skip||reduced()||(jackpot&&state.pending.values.length===10);
+ const quiet=skip||reduced()||state.pending.values.length===10;
  stopSequence();releaseBrush();
  if(quiet){stopMotion();document.body.classList.add('instant');}
  state.pending.revealed=state.pending.values.length;
@@ -105,7 +109,11 @@ function reveal(skip=false){
  setPhase(jackpot?'jackpot':'result');showPrize(last,true);
  if(quiet)ctx.clearRect(0,0,420,176);
  controls(!quiet);renderHistory();
- if(!quiet)prizeMotion(jackpot,false);
+ if(single)prizeMotion(jackpot,false,totalOf(last));
+ else if(skip){
+  const remaining=values.slice(revealed),amount=remaining.reduce((sum,value)=>sum+value,0);
+  if(amount>0)playRewardSound(amount,remaining.includes(50));
+ }
  if(locked)unlockTimer=setTimeout(()=>{locked=false;controls();},quiet?250:jackpot?580:420);
 }
 function startSequence(focusSkip=false){
@@ -130,7 +138,7 @@ function startSequence(focusSkip=false){
     batch.revealed=index+1;save();
     const jackpot=segment.values[0]===50;
     setPhase(jackpot?'jackpot':'result');showPrize(segment,true);$('what').textContent=label;
-    controls(true);prizeMotion(jackpot,true);
+    controls(true);prizeMotion(jackpot,true,segment.values[0]);
     autoTimer=setTimeout(next,jackpot?960:index===9?720:480);
    });
   },180);

@@ -59,7 +59,7 @@ const errors=[];
    await run(90);
   }
   assert.deepEqual(all,[1,2,3,4,5,6,7,8,9,10]);
-  assert.deepEqual([...celebrated],reducedMotion==='reduce'?[]:[5]);
+  assert.deepEqual([...celebrated],reducedMotion==='reduce'?[]:[1,2,3,4,5,6,7,8,9,10]);
   for(const level of stages){
    assert.equal(level[0],0);assert.ok(level.some(x=>x>.15&&x<.7));assert.ok(level.at(-1)>.77);
    for(let j=1;j<level.length;j++)assert.ok(level[j]>=level[j-1]);

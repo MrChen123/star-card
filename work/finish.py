@@ -24,7 +24,7 @@ def validate(folder):
     if (folder / GAME).read_bytes() != original:
         sys.exit('交付页面与本次源码不一致。请运行 python3 work/build.py 并将更新的 HTML 纳入本次提交。')
     subprocess.run(['node', '--check', 'app-check.js'], cwd=work, check=True)
-    for test in ('tab-test.cjs', 'test.cjs', 'grand-test.cjs', 'pause-test.cjs',
+    for test in ('tab-test.cjs', 'test.cjs', 'grand-test.cjs', 'reward-test.cjs', 'pause-test.cjs',
                  'music-test.cjs', 'series-pixels.cjs'):
         print('验证', test, flush=True)
         subprocess.run(['node', test], cwd=work, env=env, check=True)

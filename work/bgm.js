@@ -1,7 +1,7 @@
 // 本地原创 16 小节循环。第一次游戏操作才解码一次，切换静音或前后台复用同一个音源。
 function setupMusic(){
  const button=$('music'),pref=KEY+'.music',AudioEngine=window.AudioContext||window.webkitAudioContext;
- let context,volume,source,bufferTask,sleepTimer,active=false,muted=false,revision=0;
+ let context,volume,effects,source,bufferTask,sleepTimer,active=false,muted=false,revision=0;
  try{muted=localStorage.getItem(pref)==='off';}catch{}
  function label(state){
   const playing=state==='playing',blocked=state==='blocked';
@@ -26,16 +26,36 @@ function setupMusic(){
   fade(0,immediate?0:.1);
   if(immediate)sleep();else sleepTimer=setTimeout(sleep,125);
  }
+ function ensureContext(){
+  if(context)return;
+  context=new AudioEngine();
+  volume=context.createGain();volume.gain.value=0;volume.connect(context.destination);
+  effects=context.createGain();effects.gain.value=.23;effects.connect(context.destination);
+ }
+ function playRewardSound(amount=0,jackpot=false){
+  if(!(amount>0)||muted||document.hidden||!AudioEngine)return;
+  try{
+   ensureContext();
+   context.resume().catch(()=>{});
+   const now=context.currentTime,base=jackpot?740:amount>=20?620:amount>=12?540:430;
+   const notes=jackpot?[base,base*1.26,base*1.5]:[base,base*1.19];
+   notes.forEach((frequency,index)=>{
+    const start=now+index*.045,osc=context.createOscillator(),gain=context.createGain();
+    osc.type=jackpot?'triangle':'sine';osc.frequency.setValueAtTime(frequency,start);
+    gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(jackpot?.22:.14,start+.012);
+    gain.gain.exponentialRampToValueAtTime(.0001,start+(jackpot?.34:.25));
+    osc.connect(gain);gain.connect(effects);osc.start(start);osc.stop(start+(jackpot?.38:.29));
+   });
+  }catch{}
+ }
+ window.playRewardSound=playRewardSound;
  async function play(){
   if(muted||document.hidden||!AudioEngine)return;
   active=true;clearTimeout(sleepTimer);
   const turn=++revision;
   label('playing');
   try{
-   if(!context){
-    context=new AudioEngine();
-    volume=context.createGain();volume.gain.value=0;volume.connect(context.destination);
-   }
+   ensureContext();
    // 在点击回调中直接唤醒音频，避免移动浏览器阻止播放。
    const resumed=context.resume();
    if(!bufferTask){
