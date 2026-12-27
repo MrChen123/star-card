@@ -128,7 +128,7 @@ work/controller.js 更新键盘处理，work/build.py 更新单抽按钮、无�
 项目根目录 `HANDOFF.md` 保留此前动画优化、背景音乐、十连抽、大奖特效、Tab 单抽、空格单抽和本地 Git 自动提交记录，并新增本次交接文件生成记录。
 
 ### 3. 已运行验证与真实结果
-在项目根目录核对 `git status --short` 为空、最近提交为 `b284c8d 将单抽快捷键改为空格并恢复 Tab 导航`。已读取 `HANDOFF.md`，确认本记录包含五节且文件可读。随后按项目约定运行自动验证和本地提交流程，结果记录于本次交付回复。
+工作目录为 `/Users/admin/Documents/Codex/2026-12-25/agent-md`。实际运行 `python3 work/finish.py -m "生成并更新 HANDOFF 交接文件" HANDOFF.md`，自动验证中的 `tab-test.cjs`、`test.cjs`、`grand-test.cjs`、`pause-test.cjs`、`music-test.cjs` 和 `series-pixels.cjs` 均通过，输出显示 0 个脚本或控制台错误、0 个外部请求，并完成本地提交。失败项和关键报错为无。未验证实体手机及其他浏览器引擎。最终 `git status --short` 为空，`git log -1 --oneline` 为 `ec95510 生成并更新 HANDOFF 交接文件`。
 
 ### 4. 未完成事项与下一步第一条指令
 无。需要继续项目工作时，第一步执行 `cat HANDOFF.md`，再核对 `git status --short` 和最近提交。
