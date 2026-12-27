@@ -137,10 +137,10 @@ work/controller.js 更新键盘处理，work/build.py 更新单抽按钮、无�
 保留历史交接记录，不推送远端，不覆盖 `work/source.html`。当前仓库工作区在写入前干净，后续只提交本次新增的 `HANDOFF.md`。
 
 # 星星刮刮乐正积分奖励反馈
-更新时间 2026-12-27 07:45 UTC　状态「进行中」
+更新时间 2026-12-27 07:47 UTC　状态「已完成」
 
 ### 1. 当前总目标与验收标准
-每张正积分奖励都显示庆祝特效并播放提示音，大奖保留烟花反馈；十连逐张反馈、跳过与静音选择正确，抽奖规则保持不变。专项提示音与现有背景音乐测试通过，全量隔离回归待运行。
+每张正积分奖励都显示庆祝特效并播放提示音，大奖保留烟花反馈；十连逐张反馈、跳过与静音选择正确，抽奖规则保持不变。已通过全量隔离回归。
 
 ### 2. 已完成改动清单
 `work/controller.js` 让每次正积分揭晓播放庆祝效果和提示音，单抽大奖与十连逐张大奖触发烟花；十连结算不重复播放，跳过时对未揭晓奖励播放一次合并提示音。
@@ -149,11 +149,10 @@ work/controller.js 更新键盘处理，work/build.py 更新单抽按钮、无�
 `work/reward-test.cjs` 覆盖普通正积分、大奖、十连正积分和持久化静音。`work/music-test.cjs` 调整音频探针，只采背景音乐总线。`work/finish.py` 加入奖励反馈专项测试。
 
 ### 3. 已运行验证与真实结果
-工作目录 `/Users/admin/Documents/Codex/2026-12-25/agent-md`。在 `work/` 执行 `python3 build.py` 与 `node --check app-check.js` 通过。`node reward-test.cjs` 通过，单抽普通奖、单抽大奖、十连逐张音效和静音偏好均符合预期。`node music-test.cjs` 通过桌面与触摸模拟，循环音频、静音记忆、后台暂停恢复、快速开关和响应式页头均正常。
-初次从仓库根目录运行脚本时因工作目录不符而未找到交付页面，改为在 `work/` 运行。奖励测试首次把概率奖励值直接当作随机抽样值，且一次把已含历史记录的页面等待条件误写为首次记录，已修正测试数据与条件。音乐探针最初观察到了提示音增益节点，后改为只观察背景音乐总线。上述问题均为测试启动或探针设置，修正后对应检查通过。`finish.py` 全量隔离回归及提交尚未运行。
+工作目录 `/Users/admin/Documents/Codex/2026-12-25/agent-md`。在 `work/` 执行 `python3 build.py` 与 `node --check app-check.js` 通过。`node reward-test.cjs` 通过，单抽普通奖、单抽大奖、十连逐张音效和静音偏好均符合预期。`node music-test.cjs` 通过桌面与触摸模拟，循环音频、静音记忆、后台暂停恢复、快速开关和响应式页头均正常。`python3 work/finish.py -m "增加正积分奖励特效和提示音" HANDOFF.md work/controller.js work/bgm.js work/build.py work/reward-test.cjs work/music-test.cjs work/series-pixels.cjs work/finish.py outputs/星愿刮刮乐-动效优化版.html` 已通过隔离验证，`tab-test.cjs`、`test.cjs`、`grand-test.cjs`、`reward-test.cjs`、`pause-test.cjs`、`music-test.cjs` 和 `series-pixels.cjs` 全部通过，0 个脚本或控制台错误，0 个外部请求。测试结果包含 Chrome 桌面和触摸模拟、减少动态效果、15 种窗口宽度与十连逐张特效。自动创建本地提交 `ef67740`。
 
 ### 4. 未完成事项与下一步第一条指令
-全量隔离回归并本地提交。第一步在项目根目录运行 `python3 work/finish.py -m "增加正积分奖励特效和提示音" HANDOFF.md work/controller.js work/bgm.js work/build.py work/reward-test.cjs work/music-test.cjs work/series-pixels.cjs work/finish.py outputs/星愿刮刮乐-动效优化版.html`。成功后核对 `git status --short` 与 `git log -1 --oneline`，再把本节更新为「已完成」并补入真实验证与提交结果。
+无。后续如需复核，先执行 `cat HANDOFF.md`、`git status --short`，再在 `work/` 运行 `node reward-test.cjs`。
 
 ### 5. 关键约束与已排雷结论
-保留 `work/source.html`、原抽奖概率、积分、记录、存储和 CSP。音效由 Web Audio 振荡器在本地合成，不联网，并遵循“音乐”开关已记忆的静音选择。十连每张奖励逐张提示，最终汇总不重复提示，跳过时仅提示未揭晓部分。当前验证为 Chrome 桌面和触摸模拟，未测试实体手机或其他浏览器引擎。无待用户确认事项。
+保留 `work/source.html`、原抽奖概率、积分、记录、存储和 CSP。音效由 Web Audio 振荡器在本地合成，不联网，并遵循“音乐”开关已记忆的静音选择。十连每张奖励逐张提示，最终汇总不重复提示，跳过时仅提示未揭晓部分。当前验证为 Chrome 桌面和触摸模拟，未测试实体手机或其他浏览器引擎。测试曾因旧断言只允许大奖粒子而失败，已按新需求更新为十张正积分都触发庆祝，减少动态效果仍不播放粒子。无待用户确认事项。
