@@ -2,7 +2,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('url'),asser
 const file=pathToFileURL(process.cwd()+'/../outputs/星愿刮刮乐-动效优化版.html');
 const errors=[];
 (async()=>{
- const b=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});
+ const b=await chromium.launch({channel:'chrome',headless:true});
  try{
  for(const reducedMotion of ['no-preference','reduce']){
   const p=await b.newPage({viewport:{width:1360,height:945},reducedMotion});
@@ -58,7 +58,7 @@ const errors=[];
   assert.equal(d.amount,'50 积分');assert.equal(d.phase,'result');assert.ok(!d.w&&!d.track&&!d.burstFrame&&!d.lit);
   await run(850);await render([0]);await run(310);
   await p.evaluate(()=>{$('resetBtn').click();$('accept').click();});await run(1400);d=await check();
-  assert.ok(d.phase==='idle'&&!d.w&&!d.track&&!d.burstFrame&&!d.lit&&!d.history&&d.bal===2000);
+  assert.ok(d.phase==='idle'&&!d.w&&!d.track&&!d.burstFrame&&!d.lit&&!d.history&&d.bal===100);
   console.log('single, batch, skip, two wins, total of 50 without a 50 tier, reset pass');
   await p.close();
  }

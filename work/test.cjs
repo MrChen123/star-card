@@ -2,7 +2,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
 const {pathToFileURL}=require('url'),fs=require('fs');
 const source=fs.readFileSync('source.html','utf8'), url=pathToFileURL(process.cwd()+'/../outputs/星愿刮刮乐-动效优化版.html'),content=fs.readFileSync(url,'utf8');
 const errors=[],network=[];
-const KEY='lucky.orbit.scratch.v1', sequence=[2400,0,220,2000,9300,8777,9,5000,2700,1500];
+const BASE=100,KEY='lucky.orbit.scratch.v1', sequence=[2400,0,220,2000,9300,8777,9,5000,2700,1500];
 const rewards=[12,50,20,17,5,5,50,5,12,17];
 function sum(arr){return arr.reduce((a,b)=>a+b,0)}
 function log(...args){console.log(new Date().toISOString().slice(11,23),...args)}
@@ -30,21 +30,21 @@ const full=p=>p.waitForFunction(()=>!state.pending&&state.history.length>0,null,
 async function settled(page){
  await page.waitForFunction(()=>!locked&&!sequenceRunning&&scratchFrame===0);
 }
-async function verify(p,expected,used=expected.length,n=1,balance=2000-used*10+sum(expected)){
+async function verify(p,expected,used=expected.length,n=1,balance=BASE-used*10+sum(expected),net=balance-BASE){
  const s=await state(p);
  assert.equal(s.pending,null);assert.equal(s.history.length,n);assert.equal(s.used,used);
  assert.deepEqual(s.history[0].values,expected);assert.equal(s.balance,balance);
  assert.equal(await p.textContent('#balance'),balance.toLocaleString('en-US'));
  assert.equal(await p.textContent('#left'),String(100-used));
  assert.equal(await p.textContent('#total'),sum(expected)+' 积分');
- assert.equal(await p.textContent('#net'),(balance>2000?'+':'')+(balance-2000));
+ assert.equal(await p.textContent('#net'),(net>0?'+':'')+net);
  assert.equal(await p.getAttribute('#prize','aria-hidden'),'false');
  assert.equal(await p.locator('#historyBody > tr:not(.more)').count(),Math.min(5,n));
 }
 async function reset(p){
  await click(p,'resetBtn');await click(p,'accept');
  await p.waitForFunction(()=>phase==='idle');
- assert.equal((await state(p)).used,0);assert.equal((await state(p)).balance,2000);
+ assert.equal((await state(p)).used,0);assert.equal((await state(p)).balance,BASE);
  assert.ok(await p.isVisible('#friends'));
 }
 async function desktop(browser){
@@ -54,7 +54,7 @@ async function desktop(browser){
  assert.equal(await p.evaluate(()=>document.querySelectorAll('[id]').length-new Set([...document.querySelectorAll('[id]')].map(e=>e.id)).size),0);
  await click(p,'rules');await click(p,'accept');
  await click(p,'single');assert.equal(await phase(p),'pending');
- assert.equal(await p.textContent('#balance'),'2,000');
+ assert.equal(await p.textContent('#balance'),'100');
  assert.equal(await p.getAttribute('#prize','aria-hidden'),'true');
  await p.waitForTimeout(390);
  let q=await p.locator('#coat').boundingBox();
@@ -82,13 +82,13 @@ async function desktop(browser){
  await settled(p);await click(p,'single');await p.reload();
  assert.equal(await phase(p),'pending');assert.equal(await p.evaluate(()=>marks.size),0);
  await click(p,'auto');await full(p);assert.equal(await phase(p),'jackpot');
- await verify(p,[50],2,2,2042);
+ await verify(p,[50],2,2,142);
  assert.ok(await p.evaluate(()=>burstFrame>0));
  await p.waitForTimeout(1900);
  assert.ok(await p.evaluate(()=>!burstFrame&&!dustFrame&&!tip&&running.size===0));
  log('desktop mouse, overlaps, switch to auto, refresh single, jackpot particles and disposal passed');
  await rig(p);await click(p,'multi');await p.waitForFunction(()=>state.pending.revealed>=1);
- await click(p,'skip');await verify(p,rewards,12,3,2042+sum(rewards)-100);
+ await click(p,'skip');await verify(p,rewards,12,3,142+sum(rewards)-100);
  assert.equal(await p.evaluate(()=>picks),10);
  assert.equal(await p.locator('#batch .bigwin').count(),2);
  await p.locator('td button').first().click();assert.equal(await p.locator('.details span').count(),10);
@@ -125,7 +125,7 @@ async function batch(browser){
   largeGaps:samplesSeen.filter((t,i)=>i>0&&t-samplesSeen[i-1]>70).length}));
  assert.equal(m.heights.length,1);assert.equal(m.tops.length,1);
  assert.deepEqual(m.events.map(a=>a[1]).slice(0,-1),Array.from({length:11-seen},(_,i)=>i+seen));
- for(const [,n,b] of m.events) if(n!=null)assert.equal(b,(2000-n*10+sum(rewards.slice(0,n))).toLocaleString('en-US'));
+ for(const [,n,b] of m.events) if(n!=null)assert.equal(b,(BASE-n*10+sum(rewards.slice(0,n))).toLocaleString('en-US'));
  log('full auto + resumed ten draw on phone',JSON.stringify(m));
  await p.close();
 }
@@ -137,11 +137,11 @@ async function touch(browser){
  await event('touchStart',.07,.23);
  for(let [x,y] of [[.9,.23],[.9,.54],[.07,.54],[.07,.8],[.9,.8]])await event('touchMove',x,y);
  await event('touchEnd');await full(p);await verify(p,[5]);assert.equal(await p.evaluate(()=>scrollY),0);
- await settled(p);await p.tap('#multi');await p.waitForTimeout(160);await p.emulateMedia({reducedMotion:'reduce'});
+ await settled(p);await p.evaluate(()=>$('checkin').click());assert.equal((await state(p)).balance,120);await p.evaluate(()=>$('multi').click());await p.waitForTimeout(160);await p.emulateMedia({reducedMotion:'reduce'});
  assert.ok(await p.evaluate(()=>sequenceRunning&&!!state.pending&&!$('skip').hidden));
  await p.waitForFunction(()=>state.pending?.revealed>=1);
  assert.ok(await p.evaluate(()=>!burstFrame&&!tip&&document.getAnimations().length===0));
- await full(p);await verify(p,Array(10).fill(5),11,2,1945);
+ await full(p);await verify(p,Array(10).fill(5),11,2,70,-55);
  assert.ok(await p.evaluate(()=>!locked&&!scratchFrame&&!burstFrame&&!tip));
  log('touch-only scratch + changing reduced motion mid-batch passed');await p.close();
 }
@@ -151,7 +151,7 @@ async function reduced(browser){
  assert.ok(await p.evaluate(()=>sequenceRunning&&!$('skip').hidden&&state.pending?.revealed===0));
  await full(p);await verify(p,rewards);
  assert.ok(await p.evaluate(()=>document.getAnimations().length===0&&!scratchFrame&&!tip&&!locked&&friends.hidden));
- await click(p,'single');await click(p,'auto');await verify(p,[12],11,2,2002+sum(rewards)-100);
+ await click(p,'single');await click(p,'auto');await verify(p,[12],11,2,BASE+2+sum(rewards)-100);
  await reset(p);
  for(let i=1;i<=10;i++){
   await click(p,'multi');assert.equal(await p.isVisible('#skip'),true);
@@ -168,7 +168,7 @@ async function reduced(browser){
  log('reduced motion, quota, pagination, 15 viewport sizes passed');await p.close();
 }
 (async()=>{
- const browser=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});
+ const browser=await chromium.launch({channel:'chrome',headless:true});
  try{
   const checks=[];
   for(const task of [desktop,batch,touch,reduced]){

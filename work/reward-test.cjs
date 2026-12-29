@@ -2,7 +2,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('url'),asser
 const file=pathToFileURL(process.cwd()+'/../outputs/星愿刮刮乐-动效优化版.html').href;
 const rewards=[12,50,20,17,5,5,50,5,12,17],samples=[2400,0,220,2000,9300,8777,9,5000,2700,1500];
 (async()=>{
- const browser=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});
+ const browser=await chromium.launch({channel:'chrome',headless:true});
  const errors=[];
  try{
   const page=await browser.newPage({viewport:{width:900,height:900}});page.setDefaultTimeout(7000);

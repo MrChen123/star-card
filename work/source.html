@@ -40,7 +40,7 @@ body[data-phase=result] #total{animation:bloom .46s ease-out}body[data-phase=jac
 .action:disabled{filter:saturate(.33);opacity:.63}.action#auto{flex:0 1 273px}.hint{font-size:13px;line-height:20px;color:#e4ddff;min-height:20px;text-align:center;margin:21px 14px 0}
 #batch{display:grid;width:min(84%,470px);gap:6px;grid-template-columns:repeat(5,1fr);margin-top:15px}#batch span{background:#28185791;border:1px solid #c6b7ff42;border-radius:10px;text-align:center;font-weight:700;font-size:15px;padding:6px 2px;color:#ffe996}#batch i{font-style:normal;font-size:10px;color:#d8cbff;margin-right:5px;font-weight:500}#batch .bigwin{background:linear-gradient(145deg,#ffe68a,#f3ad2f);border-color:#fff0aa;color:#593719;text-shadow:0 1px #fff8d7;animation:jackpot-chip .72s ease-in-out 2}@keyframes jackpot-chip{50%{transform:translateY(-3px) scale(1.08);box-shadow:0 0 14px #ffdf70}}.skip{margin-top:8px;padding:7px 15px;border:1px solid #cbbcf3;border-radius:24px;background:#fff;color:#593eb0;font-size:13px;font-weight:700;box-shadow:0 2px 7px #28184b12}.skip:hover{background:#f4efff}.bits{pointer-events:none;position:absolute;inset:0;overflow:hidden;z-index:2}.bits i{position:absolute;width:8px;height:5px;border-radius:2px}
 .wallet{grid-area:1/2/2/3;position:relative;overflow:hidden;background:linear-gradient(114deg,#fff9e9 5%,#fff0ce 91%);border-color:#f5e2ba;color:#53381d;padding:22px 25px}.small{gap:8px;font-weight:600;color:#76512e;font-size:14px}.tag{font-size:11px;line-height:18px;border-radius:6px;padding:0 6px;color:#89551b;background:#ffe3a2ad;border:1px solid #f6d797}
-#balance{display:block;font-size:40px;line-height:1.25;margin-top:2px;letter-spacing:-1px;font-weight:760}.coins{position:absolute;right:12px;top:7px;width:125px;height:101px;pointer-events:none}
+#balance{display:block;font-size:40px;line-height:1.25;margin-top:2px;letter-spacing:-1px;font-weight:760}.checkin{display:flex;align-items:center;gap:7px;margin-top:10px;padding:7px 12px;border:1px solid #edbd52;border-radius:9px;background:#fff8d8;color:#7d4b19;font-size:13px;font-weight:700;box-shadow:0 2px 5px #a05b1c18}.checkin b{font-size:12px;color:#ba6d17}.checkin:disabled{opacity:.72}.checkin:enabled:hover{background:#fff1ae}.coins{position:absolute;right:12px;top:7px;width:125px;height:101px;pointer-events:none}
 .quota{margin-top:16px;font-size:13px;padding-top:14px;border-top:1px solid #e8cc8e99;color:#815e35}.quota strong{font-size:16px;color:#67411b}.track{background:#eddaaf8c;border-radius:10px;height:6px;overflow:hidden;margin-top:9px}.track div{background:linear-gradient(90deg,#f5b138,#ffcb56);height:100%;border-radius:inherit}
 .pool{grid-area:2/2/3/3;display:flex;flex-direction:column;justify-content:space-between;padding-bottom:14px}.muted{font-size:12px;color:#79768c}.tier{display:grid;align-items:center;gap:10px;grid-template-columns:35px 66px 1fr 42px;min-height:59px}.tier+.tier{border-top:1px solid #f2f1f8}.tier svg{width:34px;height:34px}.tier .pay{font-weight:650;font-size:14px}.pay b{font-size:17px;margin-right:3px}.tier .bar{border-radius:99px;background:#f3f2f9;height:7px}.tier .bar i{display:block;border-radius:inherit;background:var(--c);height:100%;min-width:3px}.pct{font-size:15px;font-weight:650;text-align:right}.pool .head{margin-bottom:8px}#tiers{display:grid;grid-auto-rows:1fr;flex:1}
 .log{grid-column:1/-1;padding-bottom:16px}.summary{font-size:13px;gap:10px;color:#78758b}.summary b{font-size:17px;color:#51487d}.up{color:#088266!important}.down{color:#c1514d!important}
@@ -125,7 +125,7 @@ dialog{color:#282342;border:0;border-radius:20px;box-shadow:0 12px 100px #1c103b
  <div class="bits" id="bits" aria-hidden="true"></div>
 </section>
 <section class="box wallet" aria-label="我的积分">
- <div><div class="small">可用积分<span class="tag">本地模拟</span></div><strong class="nums" id="balance">2,000</strong></div>
+ <div><div class="small">可用积分<span class="tag">本地模拟</span></div><strong class="nums" id="balance">100</strong><button class="checkin" id="checkin" type="button"><span id="checkinText">每日签到</span><b>+25</b></button></div>
  <svg class="coins" viewBox="0 0 150 120" aria-hidden="true">
   <ellipse cx="72" cy="98" rx="58" ry="9" fill="#f1ae36" opacity=".21"/>
   <use href="#chip" x="22" y="78" width="70" height="24"/><use href="#chip" x="23" y="67" width="70" height="24"/><use href="#chip" x="20" y="56" width="70" height="24"/><use href="#chip" x="23" y="45" width="70" height="24"/>
@@ -145,24 +145,24 @@ dialog{color:#282342;border:0;border-radius:20px;box-shadow:0 12px 100px #1c103b
  <div id="pages" class="arrows" hidden><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div>
 </section>
 </main>
-<footer class="wrap foot"><span>仅供本地体验，模拟积分不可兑换。</span><span>每日次数于北京时间 00:00 重置</span></footer>
+<footer class="wrap foot"><span>仅供本地体验，模拟积分不可兑换。</span><span>每日签到和次数均按北京时间 00:00 更新</span></footer>
 <dialog id="modal" aria-labelledby="dialogTitle">
  <div class="head"><h2 id="dialogTitle">玩法说明</h2><button class="close" id="close" aria-label="关闭"><svg class="icon"><use href="#x"/></svg></button></div>
  <ol id="instructions">
-  <li>初始有 2,000 模拟积分。单抽消耗 10 积分，十连抽一次消耗 100 积分，分别占用 1 次和 10 次机会。</li>
-  <li>每天可抽 100 次，北京时间零点恢复次数，余额保留。每次按奖池概率独立抽取，没有保底。</li>
+  <li>初始有 100 模拟积分。每天可签到 1 次，领取 25 积分。单抽消耗 10 积分，十连抽一次消耗 100 积分，分别占用 1 次和 10 次机会。</li>
+  <li>每天可抽 100 次，北京时间零点恢复次数，余额保留。签到奖励不消耗次数，也不计入抽奖净变化。每次按奖池概率独立抽取，没有保底。</li>
   <li>单抽可手动刮开或一键刮开。十连会自动依次刮开十张奖券，中途可跳过动画。最高档 50 积分会播放额外庆祝特效，十张结果汇总成一条记录。</li>
   <li>净变化等于总奖励减去消耗。十连抽可点记录里的「十连」查看每次奖励。</li>
   <li>数据只保存在当前浏览器中，最多保留最近 100 条已揭晓记录。刷新后余额、记录和未刮开的奖券会保留，刮痕会重新开始。重置体验会清空模拟记录，并恢复初始积分和次数。</li>
  </ol>
- <p id="confirmCopy" hidden>将清除本页的模拟抽奖记录和未刮奖券，恢复 2,000 积分与 100 次机会。此操作无法撤销。</p>
+ <p id="confirmCopy" hidden>将清除本页的模拟抽奖记录和未刮奖券，恢复 100 积分与 100 次机会。当天已领取的签到奖励会保留，次日可再次签到。此操作无法撤销。</p>
  <div class="dialogue"><button class="flat alt" id="cancel" hidden>取消</button><button class="flat" id="accept">知道了</button></div>
 </dialog>
 <style>@media(max-width:575px){.tz{display:none}}</style>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
-const START=2000, LIMIT=100, COST=10, KEY='lucky.orbit.scratch.v1';
+const START=100, DAILY_REWARD=25, LIMIT=100, COST=10, KEY='lucky.orbit.scratch.v1';
 const PRIZES=[
  {reward:50,bps:200,light:'#ffea86',dark:'#f3a11b',bar:'#f4b732'},
  {reward:20,bps:500,light:'#ffbbd6',dark:'#eb5590',bar:'#f581ac'},
@@ -176,7 +176,7 @@ const tone = n=>n>0?'up':n<0?'down':'';
 const dateCN = t=>new Date(t+28800000).toISOString();
 const today = ()=>dateCN(Date.now()).slice(0,10);
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-const fresh=()=>({day:today(),balance:START,used:0,serial:0,pending:null,history:[]});
+const fresh=()=>({day:today(),checkinDay:'',balance:START,used:0,serial:0,pending:null,history:[]});
 const totalOf=batch=>batch.values.reduce((a,b)=>a+b,0);
 const change=batch=>totalOf(batch)-COST*batch.values.length;
 
@@ -203,9 +203,9 @@ function loadState(){
  if(!raw)return fresh();
  try{
   const s=JSON.parse(raw);
-  if(Number.isSafeInteger(s.serial)&&s.serial>=0&&Number.isSafeInteger(s.balance)&&s.balance>=0&&
+   if(Number.isSafeInteger(s.serial)&&s.serial>=0&&Number.isSafeInteger(s.balance)&&s.balance>=0&&
     Number.isInteger(s.used)&&s.used>=0&&s.used<=LIMIT&&Array.isArray(s.history)&&s.history.every(validBatch)&&
-    (!s.pending||validBatch(s.pending)))return s;
+     (!s.pending||validBatch(s.pending))&&(!s.checkinDay||/^\d{4}-\d{2}-\d{2}$/.test(s.checkinDay)))return s;
  }catch{}
  warn('本地记录无法读取，已临时载入初始积分。可使用重置体验重新开始。');persistent=false;return fresh();
 }
@@ -215,6 +215,11 @@ function save(){if(persistent)try{localStorage.setItem(KEY,JSON.stringify(state)
 function rollDay(){
  if(state.day===today())return false;
  state.day=today();state.used=0;save();return true;
+}
+function checkIn(){
+ rollDay();
+ if(state.pending||locked||state.checkinDay===today()){controls();return;}
+ state={...state,balance:state.balance+DAILY_REWARD,checkinDay:today()};save();warn('签到成功，获得 '+DAILY_REWARD+' 积分。');controls();
 }
 
 // 星图和奖池图标均在本地绘制。
@@ -290,8 +295,10 @@ function controls(){
  const pending=!!state.pending, left=LIMIT-state.used;
  const partial=pending&&state.pending.values.length===10?(state.pending.revealed||0):0;
  const displayed=state.balance-(pending?change(state.pending):0)+(pending?state.pending.values.slice(0,partial).reduce((sum,v)=>sum+v-COST,0):0);
+ const historyNet=state.history.reduce((sum,b)=>sum+change(b),0),pendingNet=pending?state.pending.values.slice(0,partial).reduce((sum,v)=>sum+v-COST,0):0;
  $('balance').textContent=money(displayed);$('left').textContent=left;$('usage').style.width=left+'%';
- $('net').textContent=signed(displayed-START);$('net').className='nums '+tone(displayed-START);
+ $('net').textContent=signed(historyNet+pendingNet);$('net').className='nums '+tone(historyNet+pendingNet);
+ const claimed=state.checkinDay===today();$('checkin').disabled=pending||locked||claimed;$('checkinText').textContent=claimed?'今日已签到':'每日签到';
  const currentId=pending?state.pending.id:last?last.id:state.serial+1;
  let step=pending&&state.pending.values.length===10?Math.max(1,Math.min(10,(state.pending.revealed||0)+((phase==='result'||phase==='jackpot')?0:1))):last&&last.values.length===10?10:0;
  $('serial').textContent='NO. '+String(currentId).padStart(6,'0')+(step?' · '+step+'/10':'');
@@ -306,7 +313,7 @@ function controls(){
   $('batch').hidden=!series;$('skip').hidden=!runningBatch;
   $('batch').innerHTML=series?series.values.map((v,i)=>'<span class="'+(i<known&&v===50?'bigwin':'')+'"><i>#'+(i+1)+'</i>'+(i<known?'+'+v:'···')+'</span>').join(''):'';
   if(runningBatch){$('single').hidden=$('multi').hidden=true;}
- let msg='每天可抽 100 次，开卡后刮开涂层揭晓奖励';
+  let msg=claimed?'今日已签到，明天 00:00 可再次领取 25 积分':'每天可签到领取 25 积分，开卡后刮开涂层揭晓奖励';
  if(last)msg=(batch?'十连抽 · '+last.values.filter(v=>v>0).length+' 次中奖':'本次奖励 '+totalOf(last)+' 积分')+'　·　净变化 '+signed(change(last))+' 积分';
  if(left<1)msg='今日次数已用完，北京时间零点恢复';
  else if(state.balance<COST)msg='模拟积分不足，可重置体验';
@@ -427,7 +434,7 @@ function autoScratch(){
  }
  frame();
 }
-$('single').onclick=()=>draw(1);$('multi').onclick=()=>draw(10);$('auto').onclick=autoScratch;
+ $('single').onclick=()=>draw(1);$('multi').onclick=()=>draw(10);$('auto').onclick=autoScratch;$('checkin').onclick=checkIn;
 $('skip').onclick=skipBatchAnimation;
 $('historyBody').onclick=e=>{
  const button=e.target.closest('button[data-id]');if(!button)return;
@@ -445,7 +452,7 @@ $('rules').onclick=()=>openModal(false);$('resetBtn').onclick=()=>openModal(true
 $('close').onclick=$('cancel').onclick=()=>modal.close();
 $('accept').onclick=()=>{
  if(!$('confirmCopy').hidden){
-  state=fresh();persistent=true;$('notice').hidden=true;save();$('bits').replaceChildren();init();
+   const claimedToday=state.checkinDay===today();state={...fresh(),checkinDay:claimedToday?today():''};persistent=true;$('notice').hidden=true;save();$('bits').replaceChildren();init();
  }
  modal.close();
 };

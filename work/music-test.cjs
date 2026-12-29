@@ -1,7 +1,7 @@
 const {chromium}=require('playwright-core'),{pathToFileURL}=require('url'),assert=require('node:assert/strict');
 const file=pathToFileURL(process.cwd()+'/../outputs/星愿刮刮乐-动效优化版.html').href;
 (async()=>{
- const browser=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:['--autoplay-policy=user-gesture-required']});
+ const browser=await chromium.launch({channel:'chrome',headless:true,args:['--autoplay-policy=user-gesture-required']});
  const issues=[];
  try{
  for(const touch of [false,true]){
@@ -53,6 +53,7 @@ const file=pathToFileURL(process.cwd()+'/../outputs/星愿刮刮乐-动效优化
   stats=await p.evaluate(()=>audioStats());
   assert.equal(stats.tracks,1);assert.equal(stats.players,1);assert.ok(stats.rms>.002);
   await p.waitForFunction(()=>!state.pending&&!locked);
+  await p.evaluate(()=>{if(!$('checkin').disabled)$('checkin').click()});
   await click('#multi');await click('#skip');await p.waitForTimeout(250);
   assert.equal(await p.evaluate(()=>tracks.length),1);
   for(const w of [320,360,361,375,390,391,414,540,620,621,760,820,1024,1280]){

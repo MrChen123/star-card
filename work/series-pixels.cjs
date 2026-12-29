@@ -3,7 +3,7 @@ const url=pathToFileURL(process.cwd()+'/../outputs/星愿刮刮乐-动效优化�
 const expected=[12,5,20,17,50,5,12,5,17,12],sum=expected.reduce((a,b)=>a+b);
 const errors=[];
 (async()=>{
- const b=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});
+ const b=await chromium.launch({channel:'chrome',headless:true});
  try{
  for(const reducedMotion of ['reduce','no-preference']){
   const small=reducedMotion==='reduce',p=await b.newPage({viewport:{width:small?375:1360,height:small?810:944},isMobile:small,hasTouch:small,reducedMotion});
@@ -31,7 +31,7 @@ const errors=[];
   const info=()=>p.evaluate(()=>statusOfTicket());
   const finalState=async (n)=>{
    const r=await p.evaluate(()=>({picks,used:state.used,history:state.history.length,balance:state.balance,pending:state.pending,done:!sequenceRunning&&!scratchFrame&&!tip&&$('skip').hidden&&$('what').textContent==='十连总奖励',first:state.history[0].values,show:$('total').textContent}));
-   assert.deepEqual(r,{picks:n*10,used:n*10,history:n,balance:2000+(sum-100)*n,pending:null,done:true,first:expected,show:sum+' 积分'});
+   assert.deepEqual(r,{picks:n*10,used:n*10,history:n,balance:100+(sum-100)*n,pending:null,done:true,first:expected,show:sum+' 积分'});
   };
   await click('multi');
   const all=[],celebrated=new Set(),stages=Array.from({length:10},()=>[]);

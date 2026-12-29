@@ -2,7 +2,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
 const {pathToFileURL}=require('node:url');
 const url=pathToFileURL(process.cwd()+'/../outputs/星愿刮刮乐-动效优化版.html').href;
 (async()=>{
- const browser=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});
+ const browser=await chromium.launch({channel:'chrome',headless:true});
  const errors=[];
  try{
   const p=await browser.newPage({viewport:{width:1280,height:940},reducedMotion:'no-preference'});
@@ -22,26 +22,26 @@ const url=pathToFileURL(process.cwd()+'/../outputs/星愿刮刮乐-动效优化�
   assert.equal(await p.textContent('#single kbd'),'空格');
   assert.match(await p.textContent('#instructions'),/按空格键单抽/);
   await press('Tab');assert.equal(await focus(),'music');
-  assert.deepEqual(await read(),['idle',0,0,0,2000]);
+  assert.deepEqual(await read(),['idle',0,0,0,100]);
   await p.evaluate(()=>document.activeElement.blur());
   await p.keyboard.down('Space');
-  assert.deepEqual(await read(),['pending',1,1,0,2040]);assert.equal(await focus(),'auto');
+  assert.deepEqual(await read(),['pending',1,1,0,140]);assert.equal(await focus(),'auto');
   await p.keyboard.up('Space');
-  assert.deepEqual(await read(),['pending',1,1,0,2040]);
+  assert.deepEqual(await read(),['pending',1,1,0,140]);
   await press('Enter');await run(360);await press('Space');
-  assert.deepEqual(await read(),['auto',1,1,0,2040]);
-  await run(960);await press('Space');assert.deepEqual(await read(),['jackpot',1,1,1,2040]);
+  assert.deepEqual(await read(),['auto',1,1,0,140]);
+  await run(960);await press('Space');assert.deepEqual(await read(),['jackpot',1,1,1,140]);
   await run(700);
   await p.locator('.legend').click();await p.keyboard.down('Space');
   await p.keyboard.down('Space');await p.keyboard.up('Space');
-  assert.deepEqual(await read(),['pending',2,2,1,2035]);
+  assert.deepEqual(await read(),['pending',2,2,1,135]);
   await run(400);await p.locator('#coat').click();await run(1000);
-  assert.deepEqual(await read(),['result',2,2,2,2035]);await run(600);
+  assert.deepEqual(await read(),['result',2,2,2,135]);await run(600);
   console.log('Space, key repeat, Enter, auto, jackpot lock, manual and subsequent draw passed');
   for(const id of ['rules','resetBtn']){
    await click(id);await press('Tab');assert.ok(await p.isVisible('#modal'));await press('Escape');
    await click(id);await press('Space');assert.ok(!await p.isVisible('#modal'));
-   assert.deepEqual(await read(),['result',2,2,2,2035]);
+    assert.deepEqual(await read(),['result',2,2,2,135]);
   }
   await p.focus('#rules');await press('Tab');assert.equal(await focus(),'resetBtn');
   await press('Shift+Tab');assert.equal(await focus(),'rules');
@@ -52,15 +52,15 @@ const url=pathToFileURL(process.cwd()+'/../outputs/星愿刮刮乐-动效优化�
     if(!document.body.dispatchEvent(e))throw Error('blocked '+flag);
    }
   });
-  assert.deepEqual(await read(),['result',2,2,2,2035]);
+   assert.deepEqual(await read(),['result',2,2,2,135]);
   await click('multi');await run(450);await press('Tab');await p.evaluate(()=>document.activeElement.blur());await press('Space');
-  assert.deepEqual(await read(),['auto',12,12,2,1985]);await click('skip');await run(500);
-  assert.deepEqual(await read(),['result',12,12,3,1985]);
+  assert.deepEqual(await read(),['auto',12,12,2,85]);await click('skip');await run(500);
+  assert.deepEqual(await read(),['result',12,12,3,85]);
   await p.locator('.legend').click();
   for(let i=1;i<=2;i++){
    await press('Space');assert.equal(await focus(),'auto');
    await press('Enter');await run(1850);
-   assert.deepEqual(await read(),['result',12+i,12+i,3+i,1985-i*5]);
+    assert.deepEqual(await read(),['result',12+i,12+i,3+i,85-i*5]);
   }
   for(const props of [{used:100},{used:0,balance:9}]){
    await p.evaluate(x=>{Object.assign(state,x);init();document.activeElement.blur()},props);

@@ -1,7 +1,7 @@
 const {chromium}=require('playwright-core'),{pathToFileURL}=require('url'),assert=require('node:assert/strict');
 const url=pathToFileURL(process.cwd()+'/../outputs/星愿刮刮乐-动效优化版.html').href;
 (async()=>{
- const b=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});
+ const b=await chromium.launch({channel:'chrome',headless:true});
  const errors=[];
  try{
  for(const mobile of [false,true]){
@@ -16,7 +16,7 @@ const url=pathToFileURL(process.cwd()+'/../outputs/星愿刮刮乐-动效优化�
    const [phase,timer,history,used,pending]=await read();
    assert.ok(['result','jackpot'].includes(phase));assert.deepEqual([timer,history,used,pending],[false,n,n,false]);
    assert.equal(await p.evaluate(()=>ctx.getImageData(0,0,foil.width,foil.height).data.some((x,i)=>i%4===3&&x!==0)),false);
-   assert.ok(await p.evaluate(()=>!state.pending&&state.balance===2000+state.history.reduce((v,b)=>v+change(b),0)));
+   assert.ok(await p.evaluate(()=>!state.pending&&state.balance===100+state.history.reduce((v,b)=>v+change(b),0)));
    await run(800);
   };
   let box=await open();await run(1400);
