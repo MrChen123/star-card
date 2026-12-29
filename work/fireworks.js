@@ -1,6 +1,68 @@
+// 落币的时间也用于合成碰撞声。最晚一枚在十连换卡前收完尾光。
+const coinLandings=[450,505,570,615,680,745];
+const winCoins=$('winCoins'),grandFx=$('grandFx');
+function clearFlight(){
+ if(winCoins.hidden)return;
+ winCoins.hidden=true;
+ winCoins.width=winCoins.height=1;
+}
+window.addEventListener('resize',clearFlight);
+function coinFlight(box){
+ const layer=winCoins.parentElement.getBoundingClientRect();
+ const digits=document.createRange();
+ digits.selectNodeContents($('balance'));
+ const wallet=digits.getBoundingClientRect();
+ const right=wallet.left>box.right,k=box.width/420;
+ const x0=box.left+box.width*(right?.87:.13),y0=box.top+box.height/2;
+ const x1=wallet.right+12,y1=wallet.top+wallet.height/2;
+ // 桌面向右抛，手机从左边绕过标题。画布只覆盖路径所在的局部区域。
+ const cx=right?(x0+x1)/2:layer.left+5,cy=right?layer.top+18:(y0+y1)/2;
+ const left=Math.max(layer.left,Math.min(x0,cx,x1)-55),top=Math.max(layer.top,Math.min(y1,cy)-48);
+ const w=Math.ceil(Math.max(x0,x1)+50-left),h=Math.ceil(y0+36-top);
+ const dpr=Math.min(2,window.devicePixelRatio||1);
+ winCoins.width=Math.ceil(w*dpr);winCoins.height=Math.ceil(h*dpr);
+ Object.assign(winCoins.style,{left:left-layer.left+'px',top:top-layer.top+'px',width:w+'px',height:h+'px'});
+ const c=winCoins.getContext('2d');
+ c.setTransform(dpr,0,0,dpr,-left*dpr,-top*dpr);
+ winCoins.hidden=false;
+ return elapsed=>{
+  if(winCoins.hidden)return;
+  if(elapsed>=coinLandings.at(-1)+135){clearFlight();return;}
+  c.clearRect(left,top,w,h);
+  coinLandings.forEach((arrival,i)=>{
+   const t=1+(elapsed-arrival)/390;
+   if(t<=0)return;
+   if(t>=1){
+    const fade=(elapsed-arrival)/135;
+    if(fade<1){
+     c.globalAlpha=1-fade;
+     glint(c,x1,y1,19*(1-fade),'#fff9c6',i);
+     c.strokeStyle='#f3a61b';c.lineWidth=2*(1-fade);
+     c.beginPath();c.arc(x1,y1,5+17*fade,0,tau);c.stroke();
+    }
+    return;
+   }
+   const fan=(i%3-1)*34*k;
+   const curve=(a,b,d,u)=>a*(1-u)**2+2*b*u*(1-u)+d*u*u;
+   const x=u=>curve(x0,cx+(right?0:fan),x1,u),y=u=>curve(y0,cy+(right?fan:0),y1,u);
+   const size=(26+10*k)*Math.min(1,t*6,1.35-t);
+   for(let j=4;j>0;j--){
+    const u=t-j*.037;
+    if(u>0){c.globalAlpha=(5-j)*.2;glint(c,x(u),y(u),(5-j)*1.9,'#fff4a8',u*5);}
+   }
+   c.save();c.globalAlpha=1;c.translate(x(t),y(t));c.rotate(t*3+i);
+   c.scale(.32+.68*Math.abs(Math.cos(t*tau+i)),1);
+   c.drawImage(token,-size/2,-size/2,size,size);c.restore();
+  });
+ };
+}
+
 // 烟花画在奖券后面。统一按票面所在位置缩放，左右留出文字和按钮区域。
 function jackpotFireworks(w,h,box,frame,short){
  const scale=box.width/420,top=box.top-frame.top,edge=box.left-frame.left;
+ grandFx.style.setProperty('--origin-y',top+box.height/2+'px');
+ grandFx.hidden=false;
+ const flight=coinFlight(box);
  const duration=short?895:1740,start=performance.now();
  const palette=[['#ffad2f','#fff6a4'],['#fd74ca','#ffe3ee'],['#8adfff','#ecffff']];
  const shells=[];
@@ -57,7 +119,8 @@ function jackpotFireworks(w,h,box,frame,short){
  function paint(now){
   const t=Math.max(0,(now-start)/duration);
   burst.clearRect(0,0,w,h);
-  if(t>=1||phase!=='jackpot'||reduced()){burstFrame=0;return;}
+  if(t>=1||phase!=='jackpot'||reduced()){stopBurst();return;}
+  flight(now-start);
   burst.save();burst.globalCompositeOperation='lighter';
   for(const s of shells)paintShell(s,(t-s.delay)/(short?.65:.465));
   burst.restore();

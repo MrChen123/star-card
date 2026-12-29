@@ -66,6 +66,7 @@ dialog[open]::backdrop{animation:backdrop .18s ease-out}
 @media(max-width:540px){.btns{min-height:51px}.btns .skip{font-size:13px}}
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after,dialog::backdrop{animation:none!important;transition:none!important}
+ .grand-fx,#winCoins{display:none}
  .action:enabled:hover,.action:enabled:active,.btns .skip:enabled:hover{transform:none}
 }
 .medal{position:absolute;width:13%;top:50%;translate:0 -50%;opacity:.95;pointer-events:none}

@@ -174,8 +174,34 @@ body[data-phase=jackpot] #prizeTrack{display:block}
 body[data-phase=jackpot]:not(.instant) .light-run{animation:round-ticket 1.4s cubic-bezier(.18,.64,.28,1) both}
 body[data-phase=jackpot].in-series:not(.instant) .light-run{animation-duration:.85s}
 @keyframes round-ticket{0%{stroke-dashoffset:0;opacity:0}12%,78%{opacity:1}100%{stroke-dashoffset:-550;opacity:0}}
+/* 光芒在奖券背后展开，飞向余额的星币单独跨越两个区域。 */
+main.wrap{position:relative}
+#winCoins{position:absolute;z-index:4;pointer-events:none}
+.grand-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
+.grand-fx:before,.grand-fx:after{content:"";position:absolute;top:var(--origin-y);left:50%;aspect-ratio:1;border-radius:50%;translate:-50% -50%}
+.grand-fx:before{
+ width:155%;background:repeating-conic-gradient(from 6deg,#fffbc2a8 0deg,transparent 3deg 12deg,#ffd14b88 14deg,transparent 20deg 24deg);
+ mask-image:radial-gradient(closest-side,#000 30%,transparent 95%);
+ animation:grand-flash 1.18s ease-out both;
+}
+.grand-fx:after{
+ width:min(88%,560px);border:3px solid #fff7b4;box-shadow:0 0 0 8px #ffe36b40,0 0 28px 9px #fff4a877,inset 0 0 18px #ffdb6b;
+ animation:grand-ring 1s cubic-bezier(.16,.72,.26,1) both;
+}
+.in-series .grand-fx:before,.in-series .grand-fx:after{animation-duration:.83s}
+@keyframes grand-flash{
+ from{opacity:0;transform:scale(.38) rotate(-9deg)}
+ 18%{opacity:.86}
+ to{opacity:0;transform:scale(1.05) rotate(8deg)}
+}
+@keyframes grand-ring{
+ from{opacity:0;transform:scale(.22)}
+ 18%{opacity:1}
+ to{opacity:0;transform:scale(1.6)}
+}
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after,dialog::backdrop{animation:none!important;transition:none!important}
+ .grand-fx,#winCoins{display:none}
  .action:enabled:hover,.action:enabled:active,.btns .skip:enabled:hover{transform:none}
 }
 .medal{position:absolute;width:13%;top:50%;translate:0 -50%;opacity:.95;pointer-events:none}
@@ -229,6 +255,7 @@ body.in-series:not(.instant):is([data-phase=result],[data-phase=jackpot]) .medal
 </div></header>
 <div id="notice" class="notice" role="status" hidden></div>
 <main class="wrap">
+<canvas id="winCoins" width="1" height="1" aria-hidden="true" hidden></canvas>
 <section class="sky" aria-labelledby="title">
  <div class="orbits"></div>
  <svg class="universe" viewBox="0 0 760 580" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -320,6 +347,7 @@ body.in-series:not(.instant):is([data-phase=result],[data-phase=jackpot]) .medal
   </div>
   <p class="hint" id="hint" role="status"></p><div id="batch" hidden></div>
  </div>
+ <div class="grand-fx" id="grandFx" aria-hidden="true" hidden></div>
  <canvas id="bits" width="1" height="1" aria-hidden="true"></canvas>
 </section>
 <section class="box wallet" aria-label="我的积分">
@@ -349,7 +377,7 @@ body.in-series:not(.instant):is([data-phase=result],[data-phase=jackpot]) .medal
  <ol id="instructions">
   <li>初始有 100 模拟积分。每天可签到 1 次，领取 25 积分。单抽消耗 10 积分，十连抽一次消耗 100 积分，分别占用 1 次和 10 次机会。</li>
   <li>每天可抽 100 次，北京时间零点恢复次数，余额保留。签到奖励不消耗次数，也不计入抽奖净变化。每次按奖池概率独立抽取，没有保底。</li>
-  <li>单抽可手动刮开或一键刮开。未选中按钮时，按空格键单抽，再按 Enter 一键刮开。手动刮开一点后，停顿 1 秒即揭晓，继续刮动会重新计时。刮开约一半可立即揭晓。十连会自动依次刮开十张奖券，中途可跳过动画。正积分奖励会播放庆祝特效和提示音，50 积分会升级为星愿大奖烟花。十张结果汇总成一条记录。跳过动画或开启减少动态效果时，仍会显示大奖皇冠。</li>
+  <li>单抽可手动刮开或一键刮开。未选中按钮时，按空格键单抽，再按 Enter 一键刮开。手动刮开一点后，停顿 1 秒即揭晓，继续刮动会重新计时。刮开约一半可立即揭晓。十连会自动依次刮开十张奖券，中途可跳过动画。正积分奖励会播放庆祝特效和提示音。单张获得 50 积分时，烟花绽放，星币伴着落币声飞入余额，支持振动的设备还会短振两次。十张结果汇总成一条记录。跳过动画或开启减少动态效果时，仍会显示大奖皇冠。</li>
   <li>净变化等于总奖励减去消耗。十连抽可点记录里的「十连」查看每次奖励。</li>
   <li>数据只保存在当前浏览器中，最多保留最近 100 条已揭晓记录。刷新后余额、记录和未刮开的奖券会保留，刮痕会重新开始。重置体验会清空模拟记录，并恢复初始积分和次数。</li>
  </ol>
@@ -604,6 +632,7 @@ function clearDust(){
 }
 function stopBurst(){
  cancelAnimationFrame(burstFrame);burstFrame=0;
+ grandFx.hidden=true;clearFlight();
  burst.clearRect(0,0,field.width,field.height);
 }
 function celebrate(jackpot=false){
@@ -651,9 +680,71 @@ function celebrate(jackpot=false){
  }
  burstFrame=requestAnimationFrame(drawBurst);
 }
+// 落币的时间也用于合成碰撞声。最晚一枚在十连换卡前收完尾光。
+const coinLandings=[450,505,570,615,680,745];
+const winCoins=$('winCoins'),grandFx=$('grandFx');
+function clearFlight(){
+ if(winCoins.hidden)return;
+ winCoins.hidden=true;
+ winCoins.width=winCoins.height=1;
+}
+window.addEventListener('resize',clearFlight);
+function coinFlight(box){
+ const layer=winCoins.parentElement.getBoundingClientRect();
+ const digits=document.createRange();
+ digits.selectNodeContents($('balance'));
+ const wallet=digits.getBoundingClientRect();
+ const right=wallet.left>box.right,k=box.width/420;
+ const x0=box.left+box.width*(right?.87:.13),y0=box.top+box.height/2;
+ const x1=wallet.right+12,y1=wallet.top+wallet.height/2;
+ // 桌面向右抛，手机从左边绕过标题。画布只覆盖路径所在的局部区域。
+ const cx=right?(x0+x1)/2:layer.left+5,cy=right?layer.top+18:(y0+y1)/2;
+ const left=Math.max(layer.left,Math.min(x0,cx,x1)-55),top=Math.max(layer.top,Math.min(y1,cy)-48);
+ const w=Math.ceil(Math.max(x0,x1)+50-left),h=Math.ceil(y0+36-top);
+ const dpr=Math.min(2,window.devicePixelRatio||1);
+ winCoins.width=Math.ceil(w*dpr);winCoins.height=Math.ceil(h*dpr);
+ Object.assign(winCoins.style,{left:left-layer.left+'px',top:top-layer.top+'px',width:w+'px',height:h+'px'});
+ const c=winCoins.getContext('2d');
+ c.setTransform(dpr,0,0,dpr,-left*dpr,-top*dpr);
+ winCoins.hidden=false;
+ return elapsed=>{
+  if(winCoins.hidden)return;
+  if(elapsed>=coinLandings.at(-1)+135){clearFlight();return;}
+  c.clearRect(left,top,w,h);
+  coinLandings.forEach((arrival,i)=>{
+   const t=1+(elapsed-arrival)/390;
+   if(t<=0)return;
+   if(t>=1){
+    const fade=(elapsed-arrival)/135;
+    if(fade<1){
+     c.globalAlpha=1-fade;
+     glint(c,x1,y1,19*(1-fade),'#fff9c6',i);
+     c.strokeStyle='#f3a61b';c.lineWidth=2*(1-fade);
+     c.beginPath();c.arc(x1,y1,5+17*fade,0,tau);c.stroke();
+    }
+    return;
+   }
+   const fan=(i%3-1)*34*k;
+   const curve=(a,b,d,u)=>a*(1-u)**2+2*b*u*(1-u)+d*u*u;
+   const x=u=>curve(x0,cx+(right?0:fan),x1,u),y=u=>curve(y0,cy+(right?fan:0),y1,u);
+   const size=(26+10*k)*Math.min(1,t*6,1.35-t);
+   for(let j=4;j>0;j--){
+    const u=t-j*.037;
+    if(u>0){c.globalAlpha=(5-j)*.2;glint(c,x(u),y(u),(5-j)*1.9,'#fff4a8',u*5);}
+   }
+   c.save();c.globalAlpha=1;c.translate(x(t),y(t));c.rotate(t*3+i);
+   c.scale(.32+.68*Math.abs(Math.cos(t*tau+i)),1);
+   c.drawImage(token,-size/2,-size/2,size,size);c.restore();
+  });
+ };
+}
+
 // 烟花画在奖券后面。统一按票面所在位置缩放，左右留出文字和按钮区域。
 function jackpotFireworks(w,h,box,frame,short){
  const scale=box.width/420,top=box.top-frame.top,edge=box.left-frame.left;
+ grandFx.style.setProperty('--origin-y',top+box.height/2+'px');
+ grandFx.hidden=false;
+ const flight=coinFlight(box);
  const duration=short?895:1740,start=performance.now();
  const palette=[['#ffad2f','#fff6a4'],['#fd74ca','#ffe3ee'],['#8adfff','#ecffff']];
  const shells=[];
@@ -710,7 +801,8 @@ function jackpotFireworks(w,h,box,frame,short){
  function paint(now){
   const t=Math.max(0,(now-start)/duration);
   burst.clearRect(0,0,w,h);
-  if(t>=1||phase!=='jackpot'||reduced()){burstFrame=0;return;}
+  if(t>=1||phase!=='jackpot'||reduced()){stopBurst();return;}
+  flight(now-start);
   burst.save();burst.globalCompositeOperation='lighter';
   for(const s of shells)paintShell(s,(t-s.delay)/(short?.65:.465));
   burst.restore();
@@ -754,7 +846,7 @@ function controls(feedback=false){
  const historyNet=state.history.reduce((sum,b)=>sum+change(b),0),pendingNet=pending?state.pending.values.slice(0,partial).reduce((sum,v)=>sum+v-COST,0):0;
  if($('balance').textContent!==money(displayed)){
   $('balance').textContent=money(displayed);
-  if(feedback)motion($('balance'),[{transform:'translateY(2px)'},{transform:'scale(1.06)',offset:.5},{transform:'none'}],280);
+  if(feedback)motion($('balance'),[{transform:'translateY(2px)'},{transform:'scale(1.06)',offset:.5},{transform:'none'}],280,phase==='jackpot'?coinLandings[0]:0);
  }
  $('left').textContent=left;$('usage').style.width=left+'%';
  $('net').textContent=signed(historyNet+pendingNet);$('net').className='nums '+tone(historyNet+pendingNet);
@@ -803,7 +895,7 @@ function motion(node,frames,duration,delay=0){
 }
 function stopMotion(){
  for(const anim of running.values())anim.cancel();
- running.clear();clearDust();stopBurst();
+ running.clear();clearDust();stopBurst();window.stopCoinSound?.();
 }
 function deal(quick){
  motion(ticket,quick?[
@@ -819,6 +911,7 @@ function deal(quick){
 function prizeMotion(jackpot,inSeries,amount=0,playSound=true){
  if(amount>0&&playSound)playRewardSound(amount,jackpot);
  if(reduced())return;
+ if(jackpot&&amount>0&&!document.hidden)try{navigator.vibrate?.([24,34,56]);}catch{}
  const short=inSeries&&!jackpot;
  const duration=short?235:jackpot?580:420;
  motion($('total'),[
@@ -906,7 +999,7 @@ function reveal(skip=false){
  if(single)prizeMotion(jackpot,false,totalOf(last));
  else if(skip){
   const remaining=values.slice(revealed),amount=remaining.reduce((sum,value)=>sum+value,0);
-  if(amount>0)playRewardSound(amount,remaining.includes(50));
+  if(amount>0)playRewardSound(amount,remaining.includes(50),true);
  }
  if(locked)unlockTimer=setTimeout(()=>{locked=false;controls();},quiet?250:jackpot?580:420);
 }
@@ -1094,10 +1187,33 @@ addEventListener('storage',e=>{if(e.key===KEY&&persistent){state=loadState();ini
 function checkDay(){if(rollDay())controls();}
 setInterval(checkDay,15000);addEventListener('focus',checkDay);
 artwork();init();
+// 一次短促的弹出声，随后是星币碰撞的金属余响。仅首次中大奖时合成。
+function makeCoinSound(context){
+ const rate=context.sampleRate;
+ const sample=context.createBuffer(1,Math.ceil(rate*.89),rate),data=sample.getChannelData(0);
+ for(let i=0;i<rate*.14;i++){
+  const t=i/rate;
+  data[i]=.66*Math.sin(tau*(175*t-425*t*t))*Math.min(1,500*t)*Math.exp(-42*t);
+ }
+ coinLandings.forEach((ms,index)=>{
+  const onset=Math.round(ms*rate/1000),hz=1840+(index*317)%550;
+  for(let i=0;i<rate*.14;i++){
+   const t=i/rate,a=tau*hz*t;
+   const ring=Math.sin(a)+.46*Math.sin(1.63*a)+.2*Math.sin(2.74*a);
+   data[onset+i]+=.29*ring*Math.min(1,t*1100)*Math.exp(-46*t);
+  }
+ });
+ return sample;
+}
 // 本地原创 16 小节循环。第一次游戏操作才解码一次，切换静音或前后台复用同一个音源。
 function setupMusic(){
  const button=$('music'),pref=KEY+'.music',AudioEngine=window.AudioContext||window.webkitAudioContext;
  let context,volume,effects,source,bufferTask,sleepTimer,active=false,muted=false,revision=0;
+ let coinSample,coinSource;
+ function stopCoinSound(){
+  coinSource?.stop();coinSource=null;
+ }
+ window.stopCoinSound=stopCoinSound;
  try{muted=localStorage.getItem(pref)==='off';}catch{}
  function label(state){
   const playing=state==='playing',blocked=state==='blocked';
@@ -1116,7 +1232,7 @@ function setupMusic(){
   level.linearRampToValueAtTime(to,now+seconds);
  }
  function pause(immediate=false){
-  revision++;clearTimeout(sleepTimer);
+  revision++;clearTimeout(sleepTimer);stopCoinSound();
   if(!context)return;
   const sleep=()=>{if(context.state==='running')context.suspend().catch(()=>{});};
   fade(0,immediate?0:.1);
@@ -1128,7 +1244,7 @@ function setupMusic(){
   volume=context.createGain();volume.gain.value=0;volume.connect(context.destination);
   effects=context.createGain();effects.gain.value=.23;effects.connect(context.destination);
  }
- function playRewardSound(amount=0,jackpot=false){
+ function playRewardSound(amount=0,jackpot=false,summary=false){
   if(!(amount>0)||muted||document.hidden||!AudioEngine)return;
   try{
    ensureContext();
@@ -1142,6 +1258,13 @@ function setupMusic(){
     gain.gain.exponentialRampToValueAtTime(.0001,start+(jackpot?.34:.25));
     osc.connect(gain);gain.connect(effects);osc.start(start);osc.stop(start+(jackpot?.38:.29));
    });
+   if(jackpot&&!summary){
+    stopCoinSound();
+    coinSample??=makeCoinSound(context);
+    const coins=context.createBufferSource();
+    coins.buffer=coinSample;coins.connect(effects);coins.start(now);
+    coinSource=coins;
+   }
   }catch{}
  }
  window.playRewardSound=playRewardSound;

@@ -87,6 +87,7 @@ function clearDust(){
 }
 function stopBurst(){
  cancelAnimationFrame(burstFrame);burstFrame=0;
+ grandFx.hidden=true;clearFlight();
  burst.clearRect(0,0,field.width,field.height);
 }
 function celebrate(jackpot=false){

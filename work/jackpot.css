@@ -43,3 +43,28 @@ body[data-phase=jackpot] #prizeTrack{display:block}
 body[data-phase=jackpot]:not(.instant) .light-run{animation:round-ticket 1.4s cubic-bezier(.18,.64,.28,1) both}
 body[data-phase=jackpot].in-series:not(.instant) .light-run{animation-duration:.85s}
 @keyframes round-ticket{0%{stroke-dashoffset:0;opacity:0}12%,78%{opacity:1}100%{stroke-dashoffset:-550;opacity:0}}
+/* 光芒在奖券背后展开，飞向余额的星币单独跨越两个区域。 */
+main.wrap{position:relative}
+#winCoins{position:absolute;z-index:4;pointer-events:none}
+.grand-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
+.grand-fx:before,.grand-fx:after{content:"";position:absolute;top:var(--origin-y);left:50%;aspect-ratio:1;border-radius:50%;translate:-50% -50%}
+.grand-fx:before{
+ width:155%;background:repeating-conic-gradient(from 6deg,#fffbc2a8 0deg,transparent 3deg 12deg,#ffd14b88 14deg,transparent 20deg 24deg);
+ mask-image:radial-gradient(closest-side,#000 30%,transparent 95%);
+ animation:grand-flash 1.18s ease-out both;
+}
+.grand-fx:after{
+ width:min(88%,560px);border:3px solid #fff7b4;box-shadow:0 0 0 8px #ffe36b40,0 0 28px 9px #fff4a877,inset 0 0 18px #ffdb6b;
+ animation:grand-ring 1s cubic-bezier(.16,.72,.26,1) both;
+}
+.in-series .grand-fx:before,.in-series .grand-fx:after{animation-duration:.83s}
+@keyframes grand-flash{
+ from{opacity:0;transform:scale(.38) rotate(-9deg)}
+ 18%{opacity:.86}
+ to{opacity:0;transform:scale(1.05) rotate(8deg)}
+}
+@keyframes grand-ring{
+ from{opacity:0;transform:scale(.22)}
+ 18%{opacity:1}
+ to{opacity:0;transform:scale(1.6)}
+}

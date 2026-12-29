@@ -156,3 +156,25 @@ work/controller.js 更新键盘处理，work/build.py 更新单抽按钮、无�
 
 ### 5. 关键约束与已排雷结论
 保留 `work/source.html`、原抽奖概率、积分、记录、存储和 CSP。音效由 Web Audio 振荡器在本地合成，不联网，并遵循“音乐”开关已记忆的静音选择。十连每张奖励逐张提示，最终汇总不重复提示，跳过时仅提示未揭晓部分。当前验证为 Chrome 桌面和触摸模拟，未测试实体手机或其他浏览器引擎。测试曾因旧断言只允许大奖粒子而失败，已按新需求更新为十张正积分都触发庆祝，减少动态效果仍不播放粒子。无待用户确认事项。
+
+# 星愿刮刮乐大奖反馈增强
+更新时间 2026-12-29 13:20 +08:00　状态「已完成」
+
+### 1. 当前总目标与验收标准
+让单张 50 积分揭晓时在现有大奖展示之外得到额外反馈。已验证单抽与十连逐张触发，汇总和跳过不重放飞币及落币音，普通奖励、抽取概率和结算保持原样，静音、减少动态效果和重置正常。
+
+### 2. 已完成改动清单
+已核对项目及现有改动。开工时 work/controller.js、work/grand-test.cjs、work/motion.css、work/source.html、outputs/星愿刮刮乐-动效优化版.html 已有同一功能的未暂存草稿。保留原始页面。
+work/build.py 在构建时注入光环与飞币图层、余额动效和玩法说明。work/jackpot.css、work/motion.css、work/fireworks.js、work/fx.js 负责票后金光、星币飞向余额及清理。work/controller.js、work/bgm.js 按揭晓时机控制双短振动与本地合成的星币碰撞音。work/grand-test.cjs、work/reward-test.cjs 补充专项验证。已生成 outputs/星愿刮刮乐-动效优化版.html。
+
+### 3. 已运行验证与真实结果
+工作目录 D:\pritenNew\star-card。git status --short、git diff 已核对，开始时 HEAD 为 23b6ba9。work 下 node grand-test.cjs 在修改前失败，实际 'none'，期望 'grand-flash'。build.py 清理原页面碎屑样式时同时移除了光环样式。
+首轮 python3 work/build.py、node --check work/app-check.js、work 下 node grand-test.cjs 和 node reward-test.cjs 通过。Chrome 在 320、390、830、831、1280 像素宽度使用固定单张大奖实测，首枚落币时余额附近有可见像素，无横向溢出。真实设备振感未测。
+余额弹动与首枚落币对齐后，重新构建和语法检查通过。python3 work/finish_test.py、git diff --check 通过。work 下 node test.cjs、node grand-test.cjs、node reward-test.cjs 全部通过，覆盖桌面、触摸、15 种宽度、十连、合计 50 的普通奖、跳过、静音、振动异常及清理，主回归报告 0 个脚本或控制台错误、0 个外部请求。按项目约定由 python3 work/finish.py 对提交文件执行隔离重建、语法检查和 8 组浏览器回归，全部通过才创建本地提交。
+work/jackpot-preview.mp4 为本机预览，使用独立浏览器固定抽样。初版 MediaRecorder 只录到 27 帧，改为逐帧截图并用 FFmpeg 合成，按第 65 帧揭晓对齐声音。Chrome 实际解码 1280×752、4.53 秒、136 帧，有音频输出。预览按项目忽略规则留在本机。
+
+### 4. 未完成事项与下一步第一条指令
+无。复核时可在 work 下运行 node grand-test.cjs 和 node reward-test.cjs。
+
+### 5. 关键约束与已排雷结论
+不改 work/source.html，不推送。PowerShell 中设置 PYTHONUTF8=1、PYTHONIOENCODING=utf-8 后运行 Python，本机默认 GBK 读取 UTF-8 页面会报 UnicodeDecodeError。

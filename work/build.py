@@ -22,11 +22,15 @@ replace(' <symbol id="reset"', ''' <symbol id="prize-stars" viewBox="0 0 62 90">
   <use href="#spark" x="39" y="60" width="18" height="18" fill="#fff6bd"/><circle cx="9" cy="71" r="2.3" fill="#f4d8ff"/><circle cx="54" cy="27" r="2" fill="#fff3c7"/>
  </symbol>
  <symbol id="reset"''')
-replace('<div class="bits" id="bits" aria-hidden="true"></div>','<canvas id="bits" width="1" height="1" aria-hidden="true"></canvas>')
+replace('<main class="wrap">','''<main class="wrap">
+<canvas id="winCoins" width="1" height="1" aria-hidden="true" hidden></canvas>''')
 replace('一键刮开按钮"></canvas>', '''一键刮开按钮"></canvas>
      <div id="friends" aria-hidden="true"></div>
      <canvas id="brush" width="840" height="352" aria-hidden="true"></canvas>''')
-replace('<button class="skip" id="skip" hidden>跳过动画</button>','')
+section('<button class="skip" id="skip" hidden>跳过动画</button>', '\n</section>', '''
+ </div>
+ <div class="grand-fx" id="grandFx" aria-hidden="true" hidden></div>
+ <canvas id="bits" width="1" height="1" aria-hidden="true"></canvas>''')
 replace('id="single">','id="single" aria-keyshortcuts="Space">')
 replace('<small>10 积分</small>', '<small>10 积分<kbd aria-hidden="true">空格</kbd></small>')
 replace('id="autoText">一键刮开</span></button>', '''id="autoText">一键刮开</span></button>
@@ -43,7 +47,7 @@ section('function coat(', 'function showPrize(',read('foil.js')+read('fx.js')+re
 replace('function controls(){','function controls(feedback=false){')
 replace(" $('balance').textContent=money(displayed);", """ if($('balance').textContent!==money(displayed)){
   $('balance').textContent=money(displayed);
-  if(feedback)motion($('balance'),[{transform:'translateY(2px)'},{transform:'scale(1.06)',offset:.5},{transform:'none'}],280);
+  if(feedback)motion($('balance'),[{transform:'translateY(2px)'},{transform:'scale(1.06)',offset:.5},{transform:'none'}],280,phase==='jackpot'?coinLandings[0]:0);
  }
  """)
 section("  $('batch').innerHTML=", " let msg=", """ document.body.classList.toggle('in-series',!!runningBatch);
@@ -73,7 +77,7 @@ replace('    <div class="legend">','''    <svg id="prizeTrack" viewBox="0 0 474 
     </svg>
     <div class="legend">''')
 replace('@media(prefers-reduced-motion:reduce){',read('jackpot.css')+'@media(prefers-reduced-motion:reduce){')
-replace('最高档 50 积分会播放额外庆祝特效，十张结果汇总成一条记录。','正积分奖励会播放庆祝特效和提示音，50 积分会升级为星愿大奖烟花。十张结果汇总成一条记录。跳过动画或开启减少动态效果时，仍会显示大奖皇冠。')
+replace('最高档 50 积分会播放额外庆祝特效，十张结果汇总成一条记录。','正积分奖励会播放庆祝特效和提示音。单张获得 50 积分时，烟花绽放，星币伴着落币声飞入余额，支持振动的设备还会短振两次。十张结果汇总成一条记录。跳过动画或开启减少动态效果时，仍会显示大奖皇冠。')
 replace(" if($('hint').textContent!==msg)",''' if(phase==='jackpot'){
   if(runningBatch)msg='第 '+step+' / 10 张　·　星愿大奖 50 积分';
   else if(last){

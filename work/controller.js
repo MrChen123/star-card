@@ -9,7 +9,7 @@ function motion(node,frames,duration,delay=0){
 }
 function stopMotion(){
  for(const anim of running.values())anim.cancel();
- running.clear();clearDust();stopBurst();
+ running.clear();clearDust();stopBurst();window.stopCoinSound?.();
 }
 function deal(quick){
  motion(ticket,quick?[
@@ -25,6 +25,7 @@ function deal(quick){
 function prizeMotion(jackpot,inSeries,amount=0,playSound=true){
  if(amount>0&&playSound)playRewardSound(amount,jackpot);
  if(reduced())return;
+ if(jackpot&&amount>0&&!document.hidden)try{navigator.vibrate?.([24,34,56]);}catch{}
  const short=inSeries&&!jackpot;
  const duration=short?235:jackpot?580:420;
  motion($('total'),[
@@ -112,7 +113,7 @@ function reveal(skip=false){
  if(single)prizeMotion(jackpot,false,totalOf(last));
  else if(skip){
   const remaining=values.slice(revealed),amount=remaining.reduce((sum,value)=>sum+value,0);
-  if(amount>0)playRewardSound(amount,remaining.includes(50));
+  if(amount>0)playRewardSound(amount,remaining.includes(50),true);
  }
  if(locked)unlockTimer=setTimeout(()=>{locked=false;controls();},quiet?250:jackpot?580:420);
 }
